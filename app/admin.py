@@ -29,7 +29,7 @@ FLAG = flags.register("ADMIN_PORTAL", "Admin portal: models, limits and feature 
 
 # Shown as set / not set only; values never leave the server.
 SECRETS = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "METABASE_URL", "METABASE_API_KEY",
-           "DB_HOST", "DB_PASSWORD", "SUPABASE_DB_HOST", "SUPABASE_DB_PASSWORD", "SECRET_KEY", "SERVICE_API_TOKEN"]
+           "DATA_DATABASE_URL", "DB_HOST", "DB_PASSWORD", "SUPABASE_DB_HOST", "SUPABASE_DB_PASSWORD", "SECRET_KEY", "SERVICE_API_TOKEN"]
 
 
 def admin_user(caller: dict = Depends(flags.required(FLAG))) -> dict:

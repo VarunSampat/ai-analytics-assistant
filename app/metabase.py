@@ -1,8 +1,17 @@
-"""Metabase API client: every query to the loan database goes through here."""
+"""Every query to the loan database goes through here: the Metabase API, or,
+when DATA_DATABASE_URL is set, a direct read-only Postgres connection (the
+demo setup, with no Metabase in between)."""
+import datetime as _dt
+import decimal
 import json
 import os
+import uuid
 
 import requests
+
+# Direct mode: a Postgres URL for the loan data. Every query runs in a
+# READ ONLY transaction with a statement timeout, then rolls back.
+DATA_DATABASE_URL = os.getenv("DATA_DATABASE_URL", "").strip()
 
 # ----------------------------------------------------------------------
 #  METABASE CONFIG (read from environment — nothing hardcoded).
@@ -16,11 +25,79 @@ except ValueError:
     METABASE_DATABASE_ID = 0
 
 
+def _direct_query(sql: str, timeout: int, limit: int = None) -> dict:
+    """Run one SELECT on DATA_DATABASE_URL. {"columns", "rows"} (rows as
+    tuples) or {"error"}; never raises."""
+    import psycopg2
+    try:
+        conn = psycopg2.connect(DATA_DATABASE_URL, connect_timeout=10,
+                                options=f"-c statement_timeout={int(timeout * 1000)}")
+    except psycopg2.Error as err:
+        print(f"[TOOL] data database connection error: {err}")
+        return {"error": "Could not reach the database service. Try again shortly."}
+    try:
+        conn.set_session(readonly=True, autocommit=False)
+        with conn.cursor() as cur:
+            cur.execute(sql)      # no parameters: psycopg2 leaves % alone
+            columns = [d.name for d in cur.description] if cur.description else []
+            rows = cur.fetchmany(limit) if limit else cur.fetchall()
+        return {"columns": columns, "rows": rows}
+    except psycopg2.Error as err:
+        print(f"[TOOL] data database query error: {str(err).strip()[:300]}")
+        return {"error": f"Database query error: {str(err).strip()[:500]}"}
+    except Exception as err:
+        return {"error": str(err)}
+    finally:
+        conn.rollback()
+        conn.close()
+
+
+def _plain(value):
+    """A cell as the Metabase export gives it: numbers, ISO dates, JSON."""
+    if isinstance(value, decimal.Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    if isinstance(value, (_dt.datetime, _dt.date, _dt.time)):
+        return value.isoformat()
+    if isinstance(value, uuid.UUID):
+        return str(value)
+    return value
+
+
+def _unique(names: list) -> list:
+    out, seen = [], {}
+    for idx, name in enumerate(names):
+        clean = name or f"result_{idx + 1}"
+        if clean in seen:
+            seen[clean] += 1
+            clean = f"{clean}_{seen[clean]}"
+        else:
+            seen[clean] = 1
+        out.append(clean)
+    return out
+
+
+def _as_text(value):
+    value = _plain(value)
+    if value is None:
+        return None
+    if isinstance(value, (dict, list)):
+        return json.dumps(value)
+    return str(value)
+
+
 def _metabase_query(sql: str, timeout: int = 30) -> dict:
     """Run one native SQL query through the Metabase API. Returns {"rows": [...]}
     (each row a dict of column -> str/None) or {"error": "..."}; never raises.
     No validation happens here — callers that run model-written SQL must call
     _validate_sql first."""
+    if DATA_DATABASE_URL:
+        res = _direct_query(sql, timeout, limit=_METABASE_PAGE_ROWS + 1)
+        if "error" in res:
+            return res
+        cols = _unique(res["columns"])
+        rows = [{c: _as_text(v) for c, v in zip(cols, r)} for r in res["rows"][:_METABASE_PAGE_ROWS]]
+        return {"rows": rows, "truncated": len(res["rows"]) > _METABASE_PAGE_ROWS}
+
     # Config sanity check — fail with a clear message rather than a cryptic HTTP error.
     if not METABASE_URL or not METABASE_API_KEY or not METABASE_DATABASE_ID:
         print(f"[TOOL] config missing -> URL={bool(METABASE_URL)} "
@@ -121,6 +198,11 @@ def _metabase_query_all(sql: str, timeout: int = 180) -> dict:
     query as a JSON body (the form-encoded version is blocked in front of
     Metabase) and gives rows as dicts with real numbers and dates. Used by the
     fixed dashboards, whose fixed SQL is validated by the caller."""
+    if DATA_DATABASE_URL:
+        res = _direct_query(sql, timeout)
+        if "error" in res:
+            return res
+        return {"rows": [{c: _plain(v) for c, v in zip(res["columns"], r)} for r in res["rows"]]}
     if not METABASE_URL or not METABASE_API_KEY or not METABASE_DATABASE_ID:
         return {"error": "Metabase is not configured."}
     try:
@@ -164,6 +246,13 @@ def _fetch_rows(sql: str, timeout: int = 60) -> dict:
     apart). When that limit cut the result, the same query runs again through
     the export endpoint, which has no limit, wrapped in LIMIT _ROW_CAP + 1.
     "capped" means the result was cut and is partial."""
+    if DATA_DATABASE_URL:
+        res = _direct_query(sql, timeout, limit=_ROW_CAP + 1)
+        if "error" in res:
+            return res
+        cols = _unique(res["columns"])
+        rows = [{c: _as_text(v) for c, v in zip(cols, r)} for r in res["rows"]]
+        return {"rows": rows[:_ROW_CAP], "capped": len(rows) > _ROW_CAP}
     first = _metabase_query(sql, timeout=timeout)
     if "error" in first:
         return first

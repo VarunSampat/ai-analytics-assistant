@@ -48,7 +48,7 @@ FLAG = flags.register("EXPRESS_DISCHARGE",
 
 SLUG = "id-funnel"
 START = dt.date(2026, 4, 1)
-TEST_MOBILES = ("9999999999", "9999180169", "9743064264", "9623784299")
+TEST_MOBILES = ("9999999999", "9000000001", "9000000002", "9000000003")
 # django_content_type borrower.borrower: DO documents hang off the borrower
 # (checked 23 Nov 2026; 5 old ones on the application are left out, as in QS).
 BORROWER_CONTENT_TYPE = 54

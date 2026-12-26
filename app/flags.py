@@ -21,6 +21,7 @@ row the first time it runs, so every flag shows up in the table to edit.
 If Supabase cannot be read, the last values read are kept; before the first
 successful read, every flag uses its registered default.
 """
+import os
 import threading
 import time
 
@@ -29,7 +30,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.auth import current_user
 
 CACHE_SECONDS = 30
-DEFAULT_ROLLOUT = "TESTER"   # what a newly registered flag starts as
+# What a newly registered flag starts as. DEFAULT_FLAG_ROLLOUT=on shows every
+# feature to everyone (the demo); an admin can still change each one.
+DEFAULT_ROLLOUT = (os.getenv("DEFAULT_FLAG_ROLLOUT") or "TESTER").strip() or "TESTER"
 ROLES = {"ADMIN", "RH", "CL", "TESTER"}   # the pilot logins' roles (app/users.py)
 EVERYONE = {"on", "true", "all", "*"}
 NOBODY = {"off", "false", "none", ""}
