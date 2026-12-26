@@ -1,0 +1,1695 @@
+{
+ "city-performance": [
+  {
+   "id": "exp:uq",
+   "label": "MTD Tgt",
+   "kind": "n",
+   "csv": "Unique QEC MTD Tgt"
+  },
+  {
+   "id": "uq",
+   "label": "Unique QEC",
+   "kind": "n"
+  },
+  {
+   "id": "tva:uq",
+   "label": "TvA%",
+   "kind": "tva",
+   "csv": "Unique QEC TvA%"
+  },
+  {
+   "id": "month:uq",
+   "label": "Unique QEC month target",
+   "kind": "n",
+   "csv_only": true
+  },
+  {
+   "id": "exp:do",
+   "label": "MTD Tgt",
+   "kind": "n",
+   "csv": "DO count MTD Tgt"
+  },
+  {
+   "id": "do",
+   "label": "DO count",
+   "kind": "n"
+  },
+  {
+   "id": "tva:do",
+   "label": "TvA%",
+   "kind": "tva",
+   "csv": "DO count TvA%"
+  },
+  {
+   "id": "month:do",
+   "label": "DO count month target",
+   "kind": "n",
+   "csv_only": true
+  },
+  {
+   "id": "udo",
+   "label": "Unique DO",
+   "kind": "n"
+  },
+  {
+   "id": "exp:amt",
+   "label": "MTD Tgt",
+   "kind": "₹",
+   "csv": "DO amount MTD Tgt"
+  },
+  {
+   "id": "amt",
+   "label": "DO amount",
+   "kind": "₹"
+  },
+  {
+   "id": "tva:amt",
+   "label": "TvA%",
+   "kind": "tva",
+   "csv": "DO amount TvA%"
+  },
+  {
+   "id": "month:amt",
+   "label": "DO amount month target",
+   "kind": "₹",
+   "csv_only": true
+  },
+  {
+   "id": "st",
+   "label": "Settled count",
+   "kind": "n"
+  },
+  {
+   "id": "ust",
+   "label": "Unique settled",
+   "kind": "n"
+  },
+  {
+   "id": "samt",
+   "label": "Settled amount",
+   "kind": "₹"
+  }
+ ],
+ "gtm-account-mom": [
+  {
+   "id": "mo:total",
+   "label": "Total",
+   "kind": "n",
+   "csv": "QEC A Total"
+  },
+  {
+   "id": "mo:2026-12",
+   "label": "Dec 2026",
+   "kind": "n",
+   "csv": "QEC A Dec 2026"
+  }
+ ],
+ "gtm-summit-mom": [
+  {
+   "id": "mo:total",
+   "label": "Total",
+   "kind": "n",
+   "csv": "QEC A Total"
+  },
+  {
+   "id": "mo:2026-12",
+   "label": "Dec 2026",
+   "kind": "n",
+   "csv": "QEC A Dec 2026"
+  }
+ ],
+ "gtm-bd-mtd-lmtd": [
+  {
+   "id": "qec",
+   "label": "QEC MTD",
+   "kind": "n"
+  },
+  {
+   "id": "qL",
+   "label": "QEC LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "qg",
+   "label": "QEC MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "do",
+   "label": "DO Cnt MTD",
+   "kind": "n"
+  },
+  {
+   "id": "dL",
+   "label": "DO Cnt LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "dg",
+   "label": "DO Cnt MTD/LMTD",
+   "kind": "pct"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt MTD",
+   "kind": "₹"
+  },
+  {
+   "id": "aL",
+   "label": "DO Amnt LMTD",
+   "kind": "₹"
+  },
+  {
+   "id": "ag",
+   "label": "DO Amnt MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt MTD",
+   "kind": "n"
+  },
+  {
+   "id": "sL",
+   "label": "Settled Cnt LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "sg",
+   "label": "Settled Cnt MTD/LMTD",
+   "kind": "pct"
+  }
+ ],
+ "gtm-bd-wise": [
+  {
+   "id": "qT",
+   "label": "QEC T",
+   "kind": "n"
+  },
+  {
+   "id": "qM",
+   "label": "QEC MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "qtva",
+   "label": "QEC % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "cT",
+   "label": "DO Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "cM",
+   "label": "DO Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "utva",
+   "label": "DO Cnt Unq % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "udo",
+   "label": "Unq DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "gT",
+   "label": "DO Amnt T",
+   "kind": "₹"
+  },
+  {
+   "id": "gM",
+   "label": "DO Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "DO Amnt % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "ats",
+   "label": "ATS",
+   "kind": "₹"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "samt",
+   "label": "Settled Amount A",
+   "kind": "₹"
+  },
+  {
+   "id": "sconv",
+   "label": "Settled Amnt/DO Amnt",
+   "kind": "pct"
+  },
+  {
+   "id": "ust",
+   "label": "Settled Cnt unq a",
+   "kind": "n"
+  }
+ ],
+ "gtm-city-data": [
+  {
+   "id": "do",
+   "label": "DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "dshare",
+   "label": "% of DO Cnt",
+   "kind": "pct"
+  },
+  {
+   "id": "dG",
+   "label": "Do Count Green",
+   "kind": "n"
+  },
+  {
+   "id": "dA",
+   "label": "Do Count Amber",
+   "kind": "n"
+  },
+  {
+   "id": "dO",
+   "label": "Do Count Others",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "al",
+   "label": "Do Amount MTD/LMTD",
+   "kind": "pct"
+  },
+  {
+   "id": "samt",
+   "label": "Settled Amount A",
+   "kind": "₹"
+  },
+  {
+   "id": "sconv",
+   "label": "DO To Settlement Conversion",
+   "kind": "pct"
+  }
+ ],
+ "gtm-city-wise": [
+  {
+   "id": "qT",
+   "label": "QEC T",
+   "kind": "n"
+  },
+  {
+   "id": "qM",
+   "label": "QEC MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "qtva",
+   "label": "QEC % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "qP",
+   "label": "QEC P",
+   "kind": "n"
+  },
+  {
+   "id": "qG",
+   "label": "QEC Green",
+   "kind": "n"
+  },
+  {
+   "id": "qA",
+   "label": "QEC Amber",
+   "kind": "n"
+  },
+  {
+   "id": "qN",
+   "label": "QEC Others: No active lender",
+   "kind": "n"
+  },
+  {
+   "id": "cT",
+   "label": "DO Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "cM",
+   "label": "DO Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "utva",
+   "label": "DO Cnt Unq % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "cP",
+   "label": "DO Cnt P",
+   "kind": "n"
+  },
+  {
+   "id": "dG",
+   "label": "DO Cnt Green",
+   "kind": "n"
+  },
+  {
+   "id": "dGp",
+   "label": "DO Cnt Green %",
+   "kind": "pct"
+  },
+  {
+   "id": "dA",
+   "label": "DO Cnt Amber",
+   "kind": "n"
+  },
+  {
+   "id": "dAp",
+   "label": "DO Cnt Amber %",
+   "kind": "pct"
+  },
+  {
+   "id": "dqT",
+   "label": "Disb/qec T",
+   "kind": "pct"
+  },
+  {
+   "id": "dqA",
+   "label": "Disb/Qec A",
+   "kind": "pct"
+  },
+  {
+   "id": "gT",
+   "label": "DO Amnt T",
+   "kind": "₹"
+  },
+  {
+   "id": "gM",
+   "label": "DO Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "DO Amnt % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "gP",
+   "label": "DO Amnt P",
+   "kind": "₹"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "samt",
+   "label": "Settled Amount A",
+   "kind": "₹"
+  },
+  {
+   "id": "sconv",
+   "label": "Settled Amnt/DO Amnt",
+   "kind": "pct"
+  },
+  {
+   "id": "ats",
+   "label": "ATS",
+   "kind": "₹"
+  }
+ ],
+ "gtm-cl-kra": [
+  {
+   "id": "qT",
+   "label": "QEC T",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "qp",
+   "label": "QEC % A",
+   "kind": "pct"
+  },
+  {
+   "id": "qG",
+   "label": "QEC Green",
+   "kind": "n"
+  },
+  {
+   "id": "dG",
+   "label": "DO Cnt Green",
+   "kind": "n"
+  },
+  {
+   "id": "dGp",
+   "label": "DO Cnt Green %",
+   "kind": "pct"
+  },
+  {
+   "id": "sT",
+   "label": "Settled Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "sp",
+   "label": "Settled Cnt % A",
+   "kind": "pct"
+  },
+  {
+   "id": "bdT",
+   "label": "BD_COUNT_CL",
+   "kind": "n"
+  },
+  {
+   "id": "bd80",
+   "label": "BD_CNT>=80%",
+   "kind": "n"
+  },
+  {
+   "id": "bdp",
+   "label": "% BDs >= 80%",
+   "kind": "pct"
+  }
+ ],
+ "gtm-daily": [
+  {
+   "id": "qec",
+   "label": "Total QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "Total DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "zq",
+   "label": "Zero qec Days",
+   "kind": "n"
+  },
+  {
+   "id": "zd",
+   "label": "Zero Disb Cnt Days",
+   "kind": "n"
+  },
+  {
+   "id": "q615",
+   "label": "7 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-07 QEC A"
+  },
+  {
+   "id": "d615",
+   "label": "7 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-07 DO Cnt A"
+  },
+  {
+   "id": "q614",
+   "label": "6 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-06 QEC A"
+  },
+  {
+   "id": "d614",
+   "label": "6 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-06 DO Cnt A"
+  },
+  {
+   "id": "q613",
+   "label": "5 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-05 QEC A"
+  },
+  {
+   "id": "d613",
+   "label": "5 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-05 DO Cnt A"
+  },
+  {
+   "id": "q612",
+   "label": "4 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-04 QEC A"
+  },
+  {
+   "id": "d612",
+   "label": "4 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-04 DO Cnt A"
+  },
+  {
+   "id": "q611",
+   "label": "3 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-03 QEC A"
+  },
+  {
+   "id": "d611",
+   "label": "3 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-03 DO Cnt A"
+  },
+  {
+   "id": "q610",
+   "label": "2 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-02 QEC A"
+  },
+  {
+   "id": "d610",
+   "label": "2 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-02 DO Cnt A"
+  },
+  {
+   "id": "q609",
+   "label": "1 Dec QEC A",
+   "kind": "n",
+   "csv": "2026-12-01 QEC A"
+  },
+  {
+   "id": "d609",
+   "label": "1 Dec DO Cnt A",
+   "kind": "n",
+   "csv": "2026-12-01 DO Cnt A"
+  }
+ ],
+ "gtm-drr": [
+  {
+   "id": "do:o",
+   "label": "Overall T",
+   "kind": "n"
+  },
+  {
+   "id": "do:t",
+   "label": "MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do:a",
+   "label": "MTD Ach",
+   "kind": "n"
+  },
+  {
+   "id": "do:p",
+   "label": "MTD % Ach",
+   "kind": "pct"
+  },
+  {
+   "id": "do:drr",
+   "label": "DRR Today",
+   "kind": "n"
+  },
+  {
+   "id": "do:at",
+   "label": "Ach Today",
+   "kind": "n"
+  },
+  {
+   "id": "do:dp",
+   "label": "DRR % Ach",
+   "kind": "pct"
+  }
+ ],
+ "gtm-hospital-wise": [
+  {
+   "id": "qT",
+   "label": "QEC T",
+   "kind": "n"
+  },
+  {
+   "id": "qM",
+   "label": "QEC MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "qtva",
+   "label": "QEC % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "qG",
+   "label": "QEC Green",
+   "kind": "n"
+  },
+  {
+   "id": "qGp",
+   "label": "QEC Green %",
+   "kind": "pct"
+  },
+  {
+   "id": "qP",
+   "label": "QEC P",
+   "kind": "n"
+  },
+  {
+   "id": "qA",
+   "label": "QEC Amber",
+   "kind": "n"
+  },
+  {
+   "id": "qAp",
+   "label": "QEC Amber %",
+   "kind": "pct"
+  },
+  {
+   "id": "qR",
+   "label": "QEC Red",
+   "kind": "n"
+  },
+  {
+   "id": "qRp",
+   "label": "QEC Red %",
+   "kind": "pct"
+  },
+  {
+   "id": "qO",
+   "label": "QEC Others",
+   "kind": "n"
+  },
+  {
+   "id": "qOp",
+   "label": "QEC Others %",
+   "kind": "pct"
+  },
+  {
+   "id": "qN",
+   "label": "QEC Others: No active lender",
+   "kind": "n"
+  },
+  {
+   "id": "dqA",
+   "label": "Disb/Qec A",
+   "kind": "pct"
+  },
+  {
+   "id": "cT",
+   "label": "DO Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "cM",
+   "label": "DO Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "Do Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "udo",
+   "label": "Unq DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "utva",
+   "label": "DO Cnt Unq % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "cP",
+   "label": "DO Cnt P",
+   "kind": "n"
+  },
+  {
+   "id": "dG",
+   "label": "DO Cnt Green",
+   "kind": "n"
+  },
+  {
+   "id": "dGp",
+   "label": "DO Cnt Green %",
+   "kind": "pct"
+  },
+  {
+   "id": "dA",
+   "label": "DO Cnt Amber",
+   "kind": "n"
+  },
+  {
+   "id": "dAp",
+   "label": "DO Cnt Amber %",
+   "kind": "pct"
+  },
+  {
+   "id": "gT",
+   "label": "DO Amnt T",
+   "kind": "₹"
+  },
+  {
+   "id": "gM",
+   "label": "DO Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "DO Amnt % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "gP",
+   "label": "DO Amnt P",
+   "kind": "₹"
+  },
+  {
+   "id": "sT",
+   "label": "Settled Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "sM",
+   "label": "Settled Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "stva",
+   "label": "Settled Cnt MTD % A",
+   "kind": "pct"
+  },
+  {
+   "id": "saT",
+   "label": "Settled Amnt T",
+   "kind": "₹"
+  },
+  {
+   "id": "saM",
+   "label": "Settled Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "samt",
+   "label": "Settled Amount A",
+   "kind": "₹"
+  },
+  {
+   "id": "satva",
+   "label": "Settled Amnt MTD % A",
+   "kind": "pct"
+  },
+  {
+   "id": "sconv",
+   "label": "Settled Amnt/DO Amnt",
+   "kind": "pct"
+  },
+  {
+   "id": "ats",
+   "label": "ATS",
+   "kind": "₹"
+  }
+ ],
+ "gtm-lead-dept": [
+  {
+   "id": "qY",
+   "label": "QEC MTD Yesterday",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC MTD",
+   "kind": "n"
+  },
+  {
+   "id": "share",
+   "label": "% OF MTD",
+   "kind": "pct"
+  },
+  {
+   "id": "qL",
+   "label": "QEC LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "g",
+   "label": "QEC MTD/LMTD %",
+   "kind": "pct"
+  }
+ ],
+ "gtm-mtd-lmtd": [
+  {
+   "id": "qec",
+   "label": "QEC MTD",
+   "kind": "n"
+  },
+  {
+   "id": "qL",
+   "label": "QEC LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "qg",
+   "label": "QEC MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "udo",
+   "label": "Unq Do MTD",
+   "kind": "n"
+  },
+  {
+   "id": "uL",
+   "label": "Unq Do LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "ug",
+   "label": "MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt MTD",
+   "kind": "₹"
+  },
+  {
+   "id": "aL",
+   "label": "DO Amnt LMTD",
+   "kind": "₹"
+  },
+  {
+   "id": "ag",
+   "label": "DO Amnt MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt MTD",
+   "kind": "n"
+  },
+  {
+   "id": "sL",
+   "label": "Settled Cnt LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "sg",
+   "label": "Settled Cnt MTD/LMTD",
+   "kind": "pct"
+  }
+ ],
+ "gtm-per-bd": [
+  {
+   "id": "bdM",
+   "label": "BD_Count_MTD",
+   "kind": "n"
+  },
+  {
+   "id": "bdL",
+   "label": "BD_Count_LMTD",
+   "kind": "n"
+  },
+  {
+   "id": "qM",
+   "label": "QEC_MTD_BD",
+   "kind": "n"
+  },
+  {
+   "id": "qL",
+   "label": "QEC_LMTD_BD",
+   "kind": "n"
+  },
+  {
+   "id": "qg",
+   "label": "QEC_MTD/LMTD_BD%",
+   "kind": "pct"
+  },
+  {
+   "id": "dM",
+   "label": "DO_Cnt_MTD_BD",
+   "kind": "n"
+  },
+  {
+   "id": "dL",
+   "label": "DO_Cnt_LMTD_BD",
+   "kind": "n"
+  },
+  {
+   "id": "dg",
+   "label": "DO_Cnt_MTD/LMTD_BD%",
+   "kind": "pct"
+  },
+  {
+   "id": "aM",
+   "label": "DO_Amnt_MTD_BD",
+   "kind": "₹"
+  },
+  {
+   "id": "aL",
+   "label": "DO_Amnt_LMTD_BD",
+   "kind": "₹"
+  },
+  {
+   "id": "ag",
+   "label": "DO_Amnt_MTD/LMTD_BD%",
+   "kind": "pct"
+  },
+  {
+   "id": "sM",
+   "label": "Settled_Cnt_MTD_BD",
+   "kind": "n"
+  },
+  {
+   "id": "sL",
+   "label": "Settled_Cnt_LMTD_BD",
+   "kind": "n"
+  },
+  {
+   "id": "sg",
+   "label": "Settled_Cnt_MTD/LMTD_BD%",
+   "kind": "pct"
+  }
+ ],
+ "gtm-rh-kra": [
+  {
+   "id": "sT",
+   "label": "Settled Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "na",
+   "label": "Settled CNT NON-SUMMIT",
+   "kind": "n"
+  },
+  {
+   "id": "nap",
+   "label": "Settled Cnt Non-Summit %",
+   "kind": "pct"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "sp",
+   "label": "Settled Cnt % A",
+   "kind": "pct"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "ap",
+   "label": "DO Amnt % A",
+   "kind": "pct"
+  },
+  {
+   "id": "c80",
+   "label": "City_Cnt>=80% Set_Cnt",
+   "kind": "n"
+  },
+  {
+   "id": "cN",
+   "label": "Cnt_city_Region",
+   "kind": "n"
+  },
+  {
+   "id": "cp",
+   "label": "% City>80%",
+   "kind": "pct"
+  }
+ ],
+ "gtm-summary-current": [
+  {
+   "id": "qT",
+   "label": "QEC T",
+   "kind": "n"
+  },
+  {
+   "id": "qM",
+   "label": "QEC MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "pt",
+   "label": "Unq Patient",
+   "kind": "n"
+  },
+  {
+   "id": "ptq",
+   "label": "Unq Pt/Qec",
+   "kind": "pct"
+  },
+  {
+   "id": "qtva",
+   "label": "QEC % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "qP",
+   "label": "QEC P",
+   "kind": "n"
+  },
+  {
+   "id": "dqT",
+   "label": "Disb/qec T",
+   "kind": "pct"
+  },
+  {
+   "id": "udq",
+   "label": "Unq Disb/Qec A",
+   "kind": "pct"
+  },
+  {
+   "id": "cT",
+   "label": "DO Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "cM",
+   "label": "DO Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "udo",
+   "label": "Unq DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "utva",
+   "label": "Do Cnt(Unq)_MTD A %",
+   "kind": "pct"
+  },
+  {
+   "id": "uP",
+   "label": "Unq Do Cnt P",
+   "kind": "n"
+  },
+  {
+   "id": "gT",
+   "label": "DO Amnt T",
+   "kind": "₹"
+  },
+  {
+   "id": "gM",
+   "label": "DO Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "DO Amnt % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "gP",
+   "label": "DO Amnt P",
+   "kind": "₹"
+  },
+  {
+   "id": "ats",
+   "label": "ATS(Unq Do Cnt)",
+   "kind": "₹"
+  },
+  {
+   "id": "samt",
+   "label": "Settled Amount A",
+   "kind": "₹"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "sconv",
+   "label": "Settled Amnt/DO Amnt",
+   "kind": "pct"
+  }
+ ],
+ "gtm-summary-report": [
+  {
+   "id": "cT",
+   "label": "DO Cnt T",
+   "kind": "n"
+  },
+  {
+   "id": "cM",
+   "label": "DO Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "utva",
+   "label": "DO Cnt Unq % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "cP",
+   "label": "DO Cnt P",
+   "kind": "n"
+  },
+  {
+   "id": "udo",
+   "label": "Unq DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "gT",
+   "label": "DO Amnt T",
+   "kind": "₹"
+  },
+  {
+   "id": "gM",
+   "label": "DO Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "DO Amnt % A (MTD)",
+   "kind": "pct"
+  },
+  {
+   "id": "gP",
+   "label": "DO Amnt P",
+   "kind": "₹"
+  },
+  {
+   "id": "ats",
+   "label": "ATS",
+   "kind": "₹"
+  }
+ ],
+ "gtm-top": [
+  {
+   "id": "metric",
+   "label": "Metric: DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC A",
+   "kind": "n"
+  },
+  {
+   "id": "udo",
+   "label": "Unq DO Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt A",
+   "kind": "₹"
+  },
+  {
+   "id": "st",
+   "label": "Settled Cnt A",
+   "kind": "n"
+  },
+  {
+   "id": "samt",
+   "label": "Settled Amount A",
+   "kind": "₹"
+  }
+ ],
+ "id-funnel": [],
+ "lender-funnel": [
+  {
+   "id": "qec",
+   "label": "QEC",
+   "kind": "n"
+  },
+  {
+   "id": "qg",
+   "label": "Green",
+   "kind": "n",
+   "csv": "Green QEC"
+  },
+  {
+   "id": "qpg",
+   "label": "Green %",
+   "kind": "pct",
+   "csv": "Green % of QEC"
+  },
+  {
+   "id": "qa",
+   "label": "Amber",
+   "kind": "n",
+   "csv": "Amber QEC"
+  },
+  {
+   "id": "qpa",
+   "label": "Amber %",
+   "kind": "pct",
+   "csv": "Amber % of QEC"
+  },
+  {
+   "id": "qr",
+   "label": "Red",
+   "kind": "n",
+   "csv": "Red QEC"
+  },
+  {
+   "id": "qpr",
+   "label": "Red %",
+   "kind": "pct",
+   "csv": "Red % of QEC"
+  },
+  {
+   "id": "qo",
+   "label": "Others",
+   "kind": "n",
+   "csv": "Others QEC"
+  },
+  {
+   "id": "qpo",
+   "label": "Others %",
+   "kind": "pct",
+   "csv": "Others % of QEC"
+  }
+ ],
+ "lender-onboarding": [
+  {
+   "id": "h",
+   "label": "Hospitals",
+   "kind": "n"
+  },
+  {
+   "id": "p0",
+   "label": "FNDA",
+   "kind": "pct"
+  },
+  {
+   "id": "p1",
+   "label": "FNDD",
+   "kind": "pct"
+  },
+  {
+   "id": "p2",
+   "label": "FNDC",
+   "kind": "pct"
+  },
+  {
+   "id": "p3",
+   "label": "FNDB",
+   "kind": "pct"
+  }
+ ],
+ "lender-fnda": [
+  {
+   "id": "n",
+   "label": "FNDA applications",
+   "kind": "n"
+  },
+  {
+   "id": "rejp",
+   "label": "Rejected %",
+   "kind": "pct"
+  },
+  {
+   "id": "oth",
+   "label": "Other statuses",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "DO count",
+   "kind": "n"
+  },
+  {
+   "id": "amt",
+   "label": "DO amount",
+   "kind": "₹"
+  },
+  {
+   "id": "ats",
+   "label": "ATS",
+   "kind": "₹"
+  },
+  {
+   "id": "st",
+   "label": "Settled count",
+   "kind": "n"
+  },
+  {
+   "id": "samt",
+   "label": "Settled amount",
+   "kind": "₹"
+  }
+ ],
+ "lender-view": [
+  {
+   "id": "cases",
+   "label": "Total cases",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "DO count",
+   "kind": "n"
+  },
+  {
+   "id": "amt",
+   "label": "DO amount",
+   "kind": "₹"
+  },
+  {
+   "id": "ats",
+   "label": "ATS",
+   "kind": "₹"
+  },
+  {
+   "id": "st",
+   "label": "Settled count",
+   "kind": "n"
+  },
+  {
+   "id": "samt",
+   "label": "Settled amount",
+   "kind": "₹"
+  }
+ ],
+ "pf-lender-outcome": [
+  {
+   "id": "sent",
+   "label": "Sent",
+   "kind": "n"
+  },
+  {
+   "id": "approved",
+   "label": "Approved",
+   "kind": "n"
+  },
+  {
+   "id": "apr",
+   "label": "Approval %",
+   "kind": "pct"
+  },
+  {
+   "id": "needs_statement",
+   "label": "Needs bank statement",
+   "kind": "n"
+  },
+  {
+   "id": "statement_submitted",
+   "label": "Statement submitted",
+   "kind": "n"
+  },
+  {
+   "id": "rejected",
+   "label": "Rejected",
+   "kind": "n"
+  },
+  {
+   "id": "disbursed",
+   "label": "Disbursed",
+   "kind": "n"
+  },
+  {
+   "id": "dpa",
+   "label": "Disbursed % of approved",
+   "kind": "pct"
+  },
+  {
+   "id": "amt",
+   "label": "Disbursed amount",
+   "kind": "₹"
+  }
+ ],
+ "weekly-review-bds": [
+  {
+   "id": "qT",
+   "label": "QEC_T_MTD",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC MTD",
+   "kind": "n"
+  },
+  {
+   "id": "qtva",
+   "label": "QEC MTD TvA %",
+   "kind": "pct"
+  },
+  {
+   "id": "q3",
+   "label": "Qec MTD/3m Avg",
+   "kind": "pct"
+  },
+  {
+   "id": "qL",
+   "label": "QEC MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "cT",
+   "label": "Do Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "Do Cnt MTD A",
+   "kind": "n"
+  },
+  {
+   "id": "ctva",
+   "label": "MTD TvA%",
+   "kind": "pct"
+  },
+  {
+   "id": "d3",
+   "label": "Do Cnt MTD/3m Avg",
+   "kind": "pct"
+  },
+  {
+   "id": "dL",
+   "label": "MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "gT",
+   "label": "Do Amnt MTD T",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt MTD",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "Do Amnt MTD TvA%",
+   "kind": "pct"
+  },
+  {
+   "id": "a3",
+   "label": "Do Amnt MTD/3m Avg",
+   "kind": "pct"
+  },
+  {
+   "id": "aL",
+   "label": "DO Amnt MTD/LMTD %",
+   "kind": "pct"
+  }
+ ],
+ "weekly-review-hospitals": [
+  {
+   "id": "qT",
+   "label": "QEC_T_MTD",
+   "kind": "n"
+  },
+  {
+   "id": "qec",
+   "label": "QEC MTD",
+   "kind": "n"
+  },
+  {
+   "id": "qtva",
+   "label": "QEC MTD TvA %",
+   "kind": "pct"
+  },
+  {
+   "id": "q3",
+   "label": "QEC MTD Vs 3M Avg",
+   "kind": "pct"
+  },
+  {
+   "id": "qL",
+   "label": "QEC MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "cT",
+   "label": "Do Cnt MTD T",
+   "kind": "n"
+  },
+  {
+   "id": "do",
+   "label": "Do Cnt MTD A",
+   "kind": "n"
+  },
+  {
+   "id": "ctva",
+   "label": "MTD TvA%",
+   "kind": "pct"
+  },
+  {
+   "id": "d3",
+   "label": "MTD Vs 3M Avg %",
+   "kind": "pct"
+  },
+  {
+   "id": "dL",
+   "label": "MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "gT",
+   "label": "Do_Amnt_T_MTD_Para",
+   "kind": "₹"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt MTD",
+   "kind": "₹"
+  },
+  {
+   "id": "gtva",
+   "label": "Do Amnt MTD TvA%",
+   "kind": "pct"
+  },
+  {
+   "id": "a3",
+   "label": "do amnt mtd/do amnt 3m avg",
+   "kind": "pct"
+  },
+  {
+   "id": "aL",
+   "label": "DO Amnt MTD/LMTD %",
+   "kind": "pct"
+  }
+ ],
+ "weekly-review-lenders": [
+  {
+   "id": "udo",
+   "label": "Do Cnt Unq MTD",
+   "kind": "n"
+  },
+  {
+   "id": "pc",
+   "label": "% of total",
+   "kind": "pct"
+  },
+  {
+   "id": "dl",
+   "label": "Do Cnt Unq MTD/LMTD Para %",
+   "kind": "pct"
+  },
+  {
+   "id": "amt",
+   "label": "DO Amnt MTD",
+   "kind": "₹"
+  },
+  {
+   "id": "pa",
+   "label": "% of total",
+   "kind": "pct"
+  },
+  {
+   "id": "al",
+   "label": "DO Amnt MTD/LMTD %",
+   "kind": "pct"
+  },
+  {
+   "id": "ats",
+   "label": "ats on unq do mtd",
+   "kind": "₹"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+    <!-- The floating chat (Ask AI): the chat page (/?embed=1, same sign-in) in a
+         panel, loaded on first open. Its CSS is viz/chat_widget.css. Hidden until
+         the page calls AIAChat.enable(): Home always, the other pages while the
+         CHAT_WIDGET flag is on. The chat page itself does not include it. -->
+    <button id="chat-fab" type="button" class="press hidden" title="Ask a question">💬 Ask AI</button>
+    <aside id="chat-panel" aria-label="Chat" aria-hidden="true">
+        <div class="bar">
+            <span class="font-semibold text-sm mr-auto" style="color: var(--text)">💬 Chat</span>
+            <button type="button" id="chat-size" title="Use the whole screen">⤢ Full screen</button>
+            <a href="/?chat=1" id="chat-page" title="Open the chat on its own page">↗ Chat page</a>
+            <button type="button" id="chat-close" title="Hide the chat (the conversation stays)">✕</button>
+        </div>
+        <iframe id="chat-frame" title="AI chat"></iframe>
+    </aside>
+    <script nonce="{{ csp_nonce }}">
+    (function () {
+        'use strict';
+        // Open, half or full is remembered, so the chat stays open from page to page.
+        var KEY = 'aia_home_chat';
+        var panel = document.getElementById('chat-panel'), frame = document.getElementById('chat-frame');
+        var fab = document.getElementById('chat-fab'), sizeBtn = document.getElementById('chat-size');
+        function remembered() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+        function remember(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* private window */ } }
+        // At half the screen the page moves into the other half (body.chat-half).
+        function layout() { document.body.classList.toggle('chat-half', panel.classList.contains('open') && !panel.classList.contains('full')); }
+        // after: the chat page loads once the page's own numbers are drawn (or after 6 s at most).
+        function open(after) {
+            if (!frame.getAttribute('src')) {
+                if (after && typeof after.then === 'function') {
+                    Promise.race([after, new Promise(function (r) { setTimeout(r, 6000); })])
+                        .then(load, load);
+                } else load();
+            }
+            panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+            fab.classList.add('hidden');
+            layout();
+            remember(panel.classList.contains('full') ? 'full' : 'half');
+        }
+        function load() { if (!frame.getAttribute('src')) frame.setAttribute('src', '/?embed=1'); }
+        function close() {
+            panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+            fab.classList.remove('hidden');
+            layout();
+            remember('closed');
+        }
+        function size(full) {
+            panel.classList.toggle('full', full);
+            sizeBtn.textContent = full ? '⤡ Half screen' : '⤢ Full screen';
+            sizeBtn.title = full ? 'Back to half the screen' : 'Use the whole screen';
+            layout();
+            if (panel.classList.contains('open')) remember(full ? 'full' : 'half');
+        }
+        fab.addEventListener('click', function () { open(); });
+        document.getElementById('chat-close').addEventListener('click', close);
+        sizeBtn.addEventListener('click', function () { size(!panel.classList.contains('full')); });
+        // Esc closes the chat, unless a pop-up of the page (a filter, the table editor) is open: that closes first.
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && panel.classList.contains('open') && !document.querySelector('.pop, .ed-back, .drill-menu')) close();
+        });
+        var on = false;
+        window.AIAChat = {
+            // ready (optional): a promise the page settles once its main content is
+            // drawn; a chat left open on the last page loads after it.
+            enable: function (ready) {
+                if (on) return;
+                on = true;
+                fab.classList.remove('hidden');
+                var was = remembered();
+                if (was === 'half' || was === 'full') { size(was === 'full'); open(ready); }
+            },
+            open: function () { open(); },
+            close: close,
+        };
+    })();
+    </script>

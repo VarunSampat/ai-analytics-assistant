@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-w="pb.title">My Dashboards</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <!-- Theme first, so the right colours are on before anything paints. -->
+    <script nonce="{{ csp_nonce }}">
+{% include "viz/theme.js" %}
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Apache ECharts loads with the first chart: templates/viz/lazy.js. -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+{% include "viz/theme.css" %}
+
+        /* Acme Lending logo (served by the app from djangoproject/brand/). Its
+           small "by Acme Group" tagline is white, so it only shows on dark. */
+        .brand-logo { height: 30px; width: auto; display: block; }
+        .brand-sep { width: 1px; height: 22px; background: var(--border); }
+        @media (max-width: 480px) { .brand-logo { height: 26px; } }
+        body { background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        .surface { background: var(--surface); }
+        .bd { border-color: var(--border); }
+        .txt-dim { color: var(--text-dim); }
+        .accent-bg { background: var(--accent-strong); }
+        .accent-bg:hover { background: var(--accent-d); }
+        .accent-tx { color: var(--accent); }
+
+        /* Default / My dashboards switch */
+        .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+        .seg button { font-size: 13px; font-weight: 600; padding: .4rem .85rem; border-radius: 9px; color: var(--text-dim); white-space: nowrap; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+        .seg button:hover { color: var(--text); }
+        .seg button.on { background: var(--seg-on); color: var(--accent); box-shadow: var(--shadow-sm); }
+        .seg .n { font-size: 10px; margin-left: .35rem; padding: 1px 6px; border-radius: 999px; background: var(--surface-3); color: var(--text-dim); }
+        .seg button.on .n { background: var(--accent-soft); color: var(--accent); }
+        .badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); white-space: nowrap; }
+        .badge.shared { border-color: var(--accent-line); background: var(--accent-softer); color: var(--accent); }
+
+        /* Dashboard tabs */
+        .tabs { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, border-color .18s ease; }
+        .tab { font-size: 13px; font-weight: 500; padding: .45rem .9rem; border-radius: 10px; color: var(--text-dim); white-space: nowrap; border: 1px solid transparent; }
+        .tab:hover { color: var(--text); background: var(--surface); }
+        .tab.on { background: var(--surface); color: var(--accent); border-color: var(--border); box-shadow: var(--shadow-sm); }
+        .tab .n { font-size: 10px; margin-left: .35rem; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+
+        /* Editable names */
+        .editable { cursor: text; border-radius: 6px; padding: 0 4px; margin: 0 -4px; outline: none; }
+        .editable:hover { background: var(--accent-soft); }
+        .edit-input { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--accent-line); border-radius: 6px; padding: 0 4px; margin: 0 -5px; outline: none; box-shadow: 0 0 0 3px rgba(109,92,240,.15); min-width: 8ch; max-width: 100%; }
+
+        /* Widget grid: small = 1/3, medium = 1/2, large = full width */
+        .grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+        .w { grid-column: span 6; }
+        .w[data-size="sm"] { grid-column: span 4; }
+        .w[data-size="lg"] { grid-column: span 12; }
+        @media (max-width: 1024px) { .w[data-size="sm"] { grid-column: span 6; } }
+        @media (max-width: 720px)  { .w, .w[data-size] { grid-column: span 12; } }
+        .w-card { transition: box-shadow .2s ease, transform .2s ease, opacity .2s ease, border-color .2s ease; }
+        .w-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px 16px; box-shadow: var(--shadow-md); transition: box-shadow .2s, transform .2s, opacity .2s; min-width: 0; }
+        .w-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .w.dragging .w-card { opacity: .45; transform: scale(.98); }
+        .w.drop-before .w-card { box-shadow: -4px 0 0 0 var(--accent); }
+        .w.drop-after .w-card  { box-shadow: 4px 0 0 0 var(--accent); }
+        .w-head { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+        .w-grip { cursor: grab; color: var(--text-faint); font-size: 14px; line-height: 1; padding: 2px; user-select: none; }
+        .w-grip:active { cursor: grabbing; }
+        .w-title { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .w-btn { font-size: 12px; color: var(--text-dim); padding: 3px 7px; border-radius: 7px; border: 1px solid transparent; white-space: nowrap; }
+        .w-btn:hover { color: var(--accent); background: var(--accent-softer); border-color: var(--accent-line); }
+        .w-meta { font-size: 11px; color: var(--text-dim); margin: 2px 0 0 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .w-body { min-height: 140px; }
+        .w-body .viz { margin-top: .5rem; }
+        .w-state { display: flex; align-items: center; justify-content: center; min-height: 220px; font-size: 12px; color: var(--text-dim); text-align: center; padding: 1rem; }
+        .spin { width: 18px; height: 18px; border-radius: 999px; border: 2px solid var(--accent-line); border-top-color: var(--accent); animation: spin .8s linear infinite; margin-right: .5rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .menu:not(.hidden) { animation: aia-pop .18s cubic-bezier(.2,.8,.2,1) both; transform-origin: top right; }
+        .menu { position: absolute; right: 0; top: 100%; margin-top: 4px; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 4px; min-width: 170px; }
+        .menu button, .menu a { display: block; width: 100%; text-align: left; font-size: 13px; padding: 7px 10px; border-radius: 8px; color: var(--text); }
+        .menu button:hover, .menu a:hover { background: var(--hover); }
+        .menu .danger { color: var(--danger); }
+        .menu .danger:hover { background: var(--danger-bg); }
+        .menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+        .menu [hidden] { display: none !important; }
+        .skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 18px; }
+        @keyframes sk { to { background-position: -200% 0; } }
+{% include "viz/chat_widget.css" %}
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <header class="glass border-b bd sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2 font-semibold text-sm sm:text-base tracking-tight min-w-0">
+                <img src="/brand/acme-logo.svg" alt="Acme Lending (sample brand)" class="brand-logo shrink-0">
+                <span class="brand-sep hidden sm:block shrink-0"></span>
+                <span class="truncate hidden sm:inline">AI&nbsp;Assistant</span>
+                <span class="hidden sm:inline txt-dim font-normal" data-w="pb.crumb">/ Dashboards</span>
+            </a>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="/" id="chat-link" class="press text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300">💬<span class="hidden sm:inline"> Chat</span></a>
+                <button id="theme-btn" type="button" class="press theme-btn text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300 whitespace-nowrap"></button>
+                <button id="user-chip" type="button" title="Sign out"
+                        class="hidden max-w-[110px] sm:max-w-none truncate text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-rose-300 hover:text-rose-600 transition"></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 pt-4">
+        <!-- Default dashboards are the same for everyone; My dashboards are this login's own. -->
+        <div id="section" class="seg mb-3" role="tablist">
+            <button type="button" role="tab" data-sec="default" title="Dashboards made for everyone" data-wt="pb.tabTeamTitle"><span data-w="pb.tabTeam">⭐ Default</span><span class="n" data-n="default">0</span></button>
+            <button type="button" role="tab" data-sec="mine" title="Dashboards you made" data-wt="pb.tabMineTitle"><span data-w="pb.tabMine">👤 My dashboards</span><span class="n" data-n="mine">0</span></button>
+        </div>
+        <!-- Fixed dashboards (built in, explored without queries): shown under Default. -->
+        <div id="fixed" class="hidden mb-3 flex flex-wrap gap-2"></div>
+        <div class="flex items-center gap-2">
+            <nav id="tabs" class="tabs flex-1 min-w-0"></nav>
+            <button id="new-dash" type="button" class="press shrink-0 text-[13px] font-medium px-3 py-1.5 rounded-lg border bd surface accent-tx hover:border-violet-300 transition">＋ New dashboard</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 pb-16">
+        <div id="dash-head" class="hidden anim-fade mt-5 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight min-w-0 max-w-full truncate">
+                <span id="dash-name" class="editable" title="Click to rename"></span>
+            </h1>
+            <span id="dash-badge" class="badge hidden"></span>
+            <span id="dash-count" class="text-xs txt-dim"></span>
+            <div class="flex items-center gap-2 ml-auto">
+                <label class="text-xs txt-dim flex items-center gap-1.5">Auto-refresh
+                    <select id="auto-refresh" class="text-xs border bd rounded-lg px-2 py-1 surface" style="color: var(--text);">
+                        <option value="0">Off</option>
+                        <option value="5">Every 5 min</option>
+                        <option value="15">Every 15 min</option>
+                        <option value="60">Every hour</option>
+                    </select>
+                </label>
+                <button id="refresh-all" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg accent-bg text-white shadow-sm">↻ Refresh all</button>
+                <div class="relative">
+                    <button id="dash-menu-btn" type="button" class="press w-btn border bd surface" style="border-color:var(--border)">⋯</button>
+                    <div id="dash-menu" class="menu hidden">
+                        <button type="button" data-dm="rename" data-edit data-w="pb.rename">Rename dashboard</button>
+                        <button type="button" data-dm="left">Move tab left</button>
+                        <button type="button" data-dm="right">Move tab right</button>
+                        <button type="button" data-dm="copy">Copy to My dashboards</button>
+                        <button type="button" data-dm="publish" hidden data-w="pb.publish">Move to Default dashboards</button>
+                        <button type="button" data-dm="unpublish" hidden data-w="pb.unpublish">Move to My dashboards</button>
+                        <hr data-edit>
+                        <button type="button" data-dm="delete" data-edit class="danger" data-w="pb.delete">Delete dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="grid" class="grid12"></div>
+
+        <div id="empty" class="hidden mt-16 text-center">
+            <div class="mx-auto h-14 w-14 rounded-2xl flex items-center justify-center text-2xl" style="background: var(--accent-soft)">📌</div>
+            <h2 id="empty-title" class="mt-4 text-lg font-semibold"></h2>
+            <p id="empty-text" class="mt-1 text-sm txt-dim max-w-md mx-auto"></p>
+            <a href="/" class="inline-block mt-5 text-sm font-medium px-4 py-2 rounded-lg accent-bg text-white">Ask a question in chat</a>
+        </div>
+    </main>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden text-sm rounded-full px-4 py-2" style="background: var(--toast); color: var(--toast-text); box-shadow: var(--shadow-lg);"></div>
+
+{% include "viz/chat_widget.html" %}
+    <script nonce="{{ csp_nonce }}">
+{% include "viz/lazy.js" %}
+{% include "viz/viz.js" %}
+{% include "viz/auth.js" %}
+{% include "viz/words.js" %}
+    </script>
+    <script nonce="{{ csp_nonce }}">
+    (function () {
+        'use strict';
+        const $ = (id) => document.getElementById(id);
+        const esc = Viz.esc;
+        const SIZES = ['sm', 'md', 'lg'];
+        const SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Wide' };
+        const CHART_H = { sm: 240, md: 280, lg: 320 };
+
+        let dashboards = [];          // every dashboard this login can see, both lists
+        let section = 'default';      // which list the tabs show: 'default' or 'mine'
+        let canManageDefaults = false;
+        let current = null;           // {id, name, shared, editable, widgets: [...]}
+        const mounted = new Map();    // widget id -> {handle, rows, refreshedAt}
+        let refreshTimer = null;
+        // Drill-downs on this page share one conversation, separate from any chat tab.
+        const DRILL_SESSION = 'dash-' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now());
+
+        // ── helpers ──────────────────────────────────────────────────────
+        function toast(msg, ms) {
+            const t = $('toast');
+            t.innerHTML = msg;
+            t.classList.remove('hidden', 'anim-pop'); void t.offsetWidth; t.classList.add('anim-pop');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => t.classList.add('hidden'), ms || 3000);
+        }
+        const store = {
+            get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+            set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+        };
+        function ago(ts) {
+            if (!ts) return '';
+            const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+            if (s < 45) return 'just now';
+            if (s < 3600) return `${Math.round(s / 60)} min ago`;
+            if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+            return new Date(ts * 1000).toLocaleDateString();
+        }
+        function debounce(fn, ms) {
+            let t;
+            return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+        }
+        // Click-to-rename: swaps the text for an input; Enter or leaving saves,
+        // Escape cancels. onSave gets the new name and may throw to revert.
+        function inlineEdit(el, onSave) {
+            if (el.querySelector('input')) return;
+            const old = el.textContent;
+            const input = document.createElement('input');
+            input.className = 'edit-input';
+            input.value = old;
+            input.maxLength = 80;
+            input.style.width = Math.max(10, old.length + 2) + 'ch';
+            el.textContent = '';
+            el.appendChild(input);
+            input.focus(); input.select();
+            let done = false;
+            const finish = async (save) => {
+                if (done) return; done = true;
+                const val = input.value.trim().replace(/\s+/g, ' ');
+                el.textContent = save && val ? val : old;
+                if (save && val && val !== old) {
+                    try { await onSave(val); toast('Renamed'); }
+                    catch (e) { el.textContent = old; toast(esc(e.message)); }
+                }
+            };
+            input.addEventListener('input', () => { input.style.width = Math.max(10, input.value.length + 2) + 'ch'; });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+                if (e.key === 'Escape') finish(false);
+            });
+            input.addEventListener('blur', () => finish(true));
+        }
+        function closeMenus(except) {
+            document.querySelectorAll('.menu').forEach((m) => { if (m !== except) m.classList.add('hidden'); });
+        }
+        document.addEventListener('click', (e) => { if (!e.target.closest('.relative')) closeMenus(); });
+
+        // ── sign-in ──────────────────────────────────────────────────────
+        AIAAuth.onSignedOut = () => { location.href = '/'; };
+        AIATheme.bindButton($('theme-btn'));
+        $('user-chip').addEventListener('click', () => {
+            if (!confirm('Sign out of AI Assistant?')) return;
+            AIAAuth.clear();
+            location.href = '/';
+        });
+
+        // ── dashboards (tabs) ────────────────────────────────────────────
+        const inSection = (d, sec) => (sec === 'default') === !!d.shared;
+        const listed = () => dashboards.filter((d) => inSection(d, section));
+        const EMPTY = {
+            default: () => (fixedDashboards.length
+                ? [AIAWords.w('pb.emptyFixed'), canManageDefaults ? AIAWords.w('pb.emptyFixedAdmin') : AIAWords.w('pb.emptyFixedUser')]
+                : canManageDefaults
+                ? [AIAWords.w('pb.emptyNone'), AIAWords.w('pb.emptyNoneAdmin')]
+                : [AIAWords.w('pb.emptyNone'), AIAWords.w('pb.emptyNoneUser')]),
+            mine: () => [AIAWords.w('pb.emptyMine'), AIAWords.w('pb.emptyMineText')],
+        };
+
+        let fixedDashboards = [];
+        function drawFixed() {
+            $('fixed').innerHTML = fixedDashboards.map((d) => `
+                <a href="/explore/${encodeURIComponent(d.slug)}" class="press flex items-center gap-3 px-3.5 py-2.5 rounded-xl border surface" style="border-color: var(--accent-line); max-width: 420px">
+                    <span class="text-xl">📊</span>
+                    <span class="min-w-0"><span class="block text-sm font-semibold" style="color: var(--accent)">${esc(d.title)} <span class="text-[10px] font-medium txt-dim">${AIAWords.w('pb.fixedChip')}</span></span>
+                    <span class="block text-xs txt-dim truncate">${esc(d.description)}</span></span>
+                </a>`).join('');
+            $('fixed').classList.toggle('hidden', section !== 'default' || !fixedDashboards.length);
+        }
+
+        function drawSection() {
+            drawFixed();
+            $('section').querySelectorAll('[data-sec]').forEach((b) => {
+                const on = b.getAttribute('data-sec') === section;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-selected', String(on));
+            });
+            ['default', 'mine'].forEach((sec) => {
+                $('section').querySelector(`[data-n="${sec}"]`).textContent = dashboards.filter((d) => inSection(d, sec)).length;
+            });
+            // Anyone can add to My dashboards; only admins add default ones.
+            $('new-dash').hidden = section === 'default' && !canManageDefaults;
+            $('new-dash').textContent = section === 'default' ? AIAWords.w('pb.newTeam') : AIAWords.w('pb.new');
+        }
+        $('section').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-sec]');
+            if (!b || b.getAttribute('data-sec') === section) return;
+            showSection(b.getAttribute('data-sec'));
+        });
+        function showSection(sec, id) {
+            section = sec;
+            store.set('aia_dash_section', sec);
+            const list = listed();
+            const pick = list.find((d) => d.id === id) || list.find((d) => d.id === store.get(`aia_last_dashboard_${sec}`)) || list[0];
+            open(pick && pick.id);
+        }
+
+        function drawTabs() {
+            drawSection();
+            $('tabs').innerHTML = listed().map((d) => `
+                <button type="button" class="tab ${current && d.id === current.id ? 'on' : ''}" data-tab="${d.id}">
+                    ${esc(d.name)}<span class="n">${d.widgets}</span></button>`).join('');
+            $('tabs').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => open(b.getAttribute('data-tab'))));
+            const on = $('tabs').querySelector('.tab.on');
+            if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+
+        // Why the saved dashboards could not be listed (null when they could).
+        let dashError = null;
+        async function loadList() {
+            // Both lists at once.
+            const fixedP = AIAAuth.api('/api/explore').then((o) => o.dashboards, () => []);
+            const dashP = AIAAuth.api('/api/dash');
+            dashP.catch(() => {});          // handled below, after the fixed list
+            fixedDashboards = await fixedP;
+            try {
+                const out = await dashP;
+                dashboards = out.dashboards;
+                canManageDefaults = !!out.can_manage_defaults;
+                dashError = null;
+            } catch (e) {
+                // The fixed dashboards still work without the saved ones
+                // (e.g. a server with no database): show them anyway.
+                if (e.status === 401 || !fixedDashboards.length) throw e;
+                dashboards = []; canManageDefaults = false; dashError = e.message;
+            }
+            applyTabOrder();
+        }
+
+        function showEmpty(title, text) {
+            $('empty-title').textContent = title;
+            $('empty-text').textContent = text;
+            $('empty').classList.remove('hidden');
+        }
+
+        let homeOn = false;      // HOME_LANDING: opens count as Frequently used there
+        async function open(id) {
+            clearWidgets();
+            if (id && homeOn) AIAAuth.api('/api/home/opened', { method: 'POST', body: { item: 'saved:' + id } }).catch(() => {});
+            $('empty').classList.add('hidden');
+            if (!id) {
+                current = null;
+                $('dash-head').classList.add('hidden');
+                drawTabs();
+                showEmpty(...EMPTY[section]());
+                return;
+            }
+            $('grid').innerHTML = [6, 6, 12].map((n) => `<div class="skeleton" style="grid-column: span ${n}; height: 340px"></div>`).join('');
+            try {
+                current = await AIAAuth.api(`/api/dash/${id}`);
+            } catch (e) {
+                $('grid').innerHTML = '';
+                if (e.status === 404) {
+                    dashboards = dashboards.filter((d) => d.id !== id);
+                    const first = listed()[0];
+                    return open(first && first.id);
+                }
+                showEmpty(AIAWords.w('pb.loadFailed'), e.message);
+                return;
+            }
+            section = current.shared ? 'default' : 'mine';
+            store.set('aia_last_dashboard', id);
+            store.set(`aia_last_dashboard_${section}`, id);
+            history.replaceState(null, '', `/dashboard?d=${id}`);
+            document.title = AIAWords.w('pb.docTitle', current.name);
+            $('dash-head').classList.remove('hidden');
+            $('dash-name').textContent = current.name;
+            drawDashHead();
+            updateCount();
+            $('auto-refresh').value = store.get(`aia_refresh_${id}`) || '0';
+            setAutoRefresh();
+            drawTabs();
+            drawWidgets();
+        }
+
+        function updateCount() {
+            const n = current.widgets.length;
+            $('dash-count').textContent = AIAWords.w('pb.count', n);
+            const d = dashboards.find((x) => x.id === current.id);
+            if (d) { d.widgets = n; d.name = current.name; }
+        }
+
+        // What this login may do here: a default dashboard is view-only unless admin.
+        function drawDashHead() {
+            const edit = current.editable;
+            const name = $('dash-name');
+            name.classList.toggle('editable', edit);
+            name.title = edit ? 'Click to rename' : '';
+            const badge = $('dash-badge');
+            badge.classList.toggle('hidden', !current.shared);
+            badge.classList.add('shared');
+            badge.textContent = edit ? AIAWords.w('pb.badgeEdit') : AIAWords.w('pb.badgeView');
+            $('dash-menu').querySelectorAll('[data-edit]').forEach((el) => { el.hidden = !edit; });
+            $('dash-menu').querySelector('[data-dm="copy"]').textContent = current.shared ? AIAWords.w('pb.copyMine') : AIAWords.w('pb.duplicate');
+            $('dash-menu').querySelector('[data-dm="publish"]').hidden = !(canManageDefaults && !current.shared);
+            $('dash-menu').querySelector('[data-dm="unpublish"]').hidden = !(canManageDefaults && current.shared);
+        }
+
+        $('dash-name').addEventListener('click', () => { if (current && current.editable) renameDashboard(); });
+        function renameDashboard() {
+            inlineEdit($('dash-name'), async (name) => {
+                const out = await AIAAuth.api(`/api/dash/${current.id}`, { method: 'PATCH', body: { name } });
+                current.name = out.name;
+                $('dash-name').textContent = out.name;
+                document.title = AIAWords.w('pb.docTitle', out.name);
+                updateCount(); drawTabs();
+            });
+        }
+
+        $('new-dash').addEventListener('click', async () => {
+            const name = (prompt(AIAWords.w('pb.promptNew'), AIAWords.w('pb.defaultName')) || '').trim();
+            if (!name) return;
+            try {
+                const d = await AIAAuth.api('/api/dash', { method: 'POST', body: { name, shared: section === 'default' } });
+                await loadList();
+                await open(d.id);
+                toast(d.shared ? AIAWords.w('pb.createdTeam') : AIAWords.w('pb.created'));
+            } catch (e) { toast(esc(e.message)); }
+        });
+
+        $('dash-menu-btn').addEventListener('click', () => { const m = $('dash-menu'); closeMenus(m); m.classList.toggle('hidden'); });
+        $('dash-menu').addEventListener('click', async (e) => {
+            const act = e.target.getAttribute('data-dm');
+            if (!act) return;
+            $('dash-menu').classList.add('hidden');
+            try {
+                if (act === 'rename') return renameDashboard();
+                if (act === 'delete') {
+                    if (!confirm(AIAWords.w('pb.deleteConfirm', current.name, current.widgets.length, current.shared))) return;
+                    await AIAAuth.api(`/api/dash/${current.id}`, { method: 'DELETE' });
+                    await loadList();
+                    toast(AIAWords.w('pb.deleted'));
+                    const first = listed()[0];
+                    return open(first && first.id);
+                }
+                if (act === 'copy') {
+                    const d = await AIAAuth.api(`/api/dash/${current.id}/copy`, { method: 'POST' });
+                    await loadList();
+                    await open(d.id);
+                    return toast(AIAWords.w('pb.copied'));
+                }
+                if (act === 'publish' || act === 'unpublish') {
+                    const shared = act === 'publish';
+                    if (shared && !confirm(AIAWords.w('pb.publishConfirm', current.name))) return;
+                    await AIAAuth.api(`/api/dash/${current.id}/shared`, { method: 'PUT', body: { shared } });
+                    await loadList();
+                    await open(current.id);
+                    return toast(shared ? AIAWords.w('pb.published') : AIAWords.w('pb.unpublished'));
+                }
+            } catch (err) { return toast(esc(err.message)); }
+            // Tab order: there is no server field for it beyond creation order,
+            // so it is a per-viewer preference. Tabs move within their own list.
+            const list = listed();
+            const i = list.findIndex((d) => d.id === current.id);
+            const j = act === 'left' ? i - 1 : i + 1;
+            if (j < 0 || j >= list.length) return;
+            const a = dashboards.indexOf(list[i]), b = dashboards.indexOf(list[j]);
+            [dashboards[a], dashboards[b]] = [dashboards[b], dashboards[a]];
+            store.set('aia_tab_order', JSON.stringify(dashboards.map((d) => d.id)));
+            drawTabs();
+        });
+        function applyTabOrder() {
+            let order = [];
+            try { order = JSON.parse(store.get('aia_tab_order') || '[]'); } catch (e) { /* ignore */ }
+            const rank = (id) => { const k = order.indexOf(id); return k < 0 ? 1e6 : k; };
+            dashboards.sort((a, b) => rank(a.id) - rank(b.id));
+        }
+
+        // ── widgets ──────────────────────────────────────────────────────
+        function clearWidgets() {
+            mounted.forEach((m) => { if (m.handle) m.handle.destroy(); });
+            mounted.clear();
+            if (seen) { seen.disconnect(); seen = null; }
+            queue.length = 0; started.clear(); forced.clear();
+            $('grid').innerHTML = '';
+        }
+
+        // Widgets load as they come into view (each one runs a query), top first and
+        // three at a time: the first charts show sooner, and a widget nobody scrolls
+        // to costs nothing.
+        let seen = null;                  // watches the widgets not loaded yet
+        const queue = [];                 // [{w, force}] waiting for a free slot
+        const started = new Set();        // widget ids loaded (or loading) on this dashboard
+        const forced = new Set();         // "Refresh all" while not yet seen: load fresh when seen
+        let busy = 0;
+        function enqueue(w, force) {
+            started.add(w.id);
+            const q = queue.find((x) => x.w.id === w.id);
+            if (q) { q.force = q.force || force; return; }
+            queue.push({ w, force });
+            pump();
+        }
+        function pump() {
+            while (busy < 3 && queue.length) {
+                const { w, force } = queue.shift();
+                const el = $('grid').querySelector(`[data-id="${w.id}"]`);
+                if (!el) continue;
+                busy++;
+                loadWidget(w, el, force).finally(() => { busy--; pump(); });
+            }
+        }
+        function watchWidgets() {
+            if (!window.IntersectionObserver) { current.widgets.forEach((w) => enqueue(w, false)); return; }
+            seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                seen.unobserve(e.target);
+                const w = current && current.widgets.find((x) => x.id === e.target.dataset.id);
+                if (w && !started.has(w.id)) enqueue(w, forced.delete(w.id));
+            }), { rootMargin: '400px 0px' });       // a little ahead of the scroll
+            $('grid').querySelectorAll('.w').forEach((el) => seen.observe(el));
+        }
+
+        function drawWidgets() {
+            clearWidgets();
+            if (!current.widgets.length) {
+                showEmpty(AIAWords.w('pb.emptyBoard'), current.editable
+                    ? 'In chat, ask a question and press 📌 Pin on the answer to add it here.'
+                    : AIAWords.w('pb.emptyBoardView'));
+                return;
+            }
+            $('empty').classList.add('hidden');
+            current.widgets.forEach((w) => $('grid').appendChild(widgetEl(w)));
+            watchWidgets();
+        }
+
+        function widgetEl(w) {
+            // On a view-only (default) dashboard there is nothing to drag, rename, resize or remove.
+            const edit = current.editable;
+            const el = document.createElement('section');
+            el.className = 'w anim-in';
+            el.style.animationDelay = `${Math.min(current.widgets.indexOf(w), 8) * 70}ms`;
+            el.dataset.id = w.id;
+            el.dataset.size = w.size || 'md';
+            el.innerHTML = `
+                <div class="w-card">
+                    <div class="w-head">
+                        ${edit ? '<span class="w-grip" title="Drag to reorder" draggable="true">⋮⋮</span>' : ''}
+                        <h3 class="w-title"><span class="${edit ? 'editable' : ''}" data-title ${edit ? 'title="Click to rename"' : ''}>${esc(w.title)}</span></h3>
+                        <button type="button" class="w-btn" data-act="refresh" title="Refresh now">↻</button>
+                        ${edit ? `<button type="button" class="w-btn" data-act="size" title="Change width">${SIZE_LABEL[w.size] || 'Medium'}</button>` : ''}
+                        <div class="relative">
+                            <button type="button" class="w-btn" data-act="menu" title="More">⋯</button>
+                            <div class="menu hidden">
+                                ${edit ? `<button type="button" data-wm="rename">Rename</button>
+                                <button type="button" data-wm="up">Move earlier</button>
+                                <button type="button" data-wm="down">Move later</button>` : ''}
+                                <a data-wm="chat" href="${askAgainLink(w)}" ${edit ? `title="${AIAWords.w('pb.askAgainTitle')}"` : ''}>Ask again in chat</a>
+                                ${edit ? `<hr>
+                                <button type="button" data-wm="remove" class="danger">${AIAWords.w('pb.removeWidget')}</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-meta" data-meta title="${esc(w.question || '')}">${esc(w.question || '')}</div>
+                    <div class="w-body"><div class="w-state"><span class="spin"></span>Loading…</div></div>
+                </div>`;
+            const q = (s) => el.querySelector(s);
+            if (edit) q('[data-title]').addEventListener('click', () => renameWidget(w, el));
+            q('[data-act="refresh"]').addEventListener('click', () => loadWidget(w, el, true));
+            if (edit) q('[data-act="size"]').addEventListener('click', () => {
+                const next = SIZES[(SIZES.indexOf(el.dataset.size) + 1) % SIZES.length];
+                el.dataset.size = next; w.size = next;
+                q('[data-act="size"]').textContent = SIZE_LABEL[next];
+                const m = mounted.get(w.id);
+                if (m && m.rows) mountViz(w, el, m.rows);   // re-fit the chart height
+                saveWidget(w.id, { size: next });
+            });
+            const menu = q('.menu');
+            q('[data-act="menu"]').addEventListener('click', () => { closeMenus(menu); menu.classList.toggle('hidden'); });
+            menu.addEventListener('click', async (e) => {
+                const act = e.target.getAttribute('data-wm');
+                if (!act || act === 'chat') return;
+                menu.classList.add('hidden');
+                if (act === 'rename') return renameWidget(w, el);
+                if (act === 'up' || act === 'down') return move(w.id, act === 'up' ? -1 : 1);
+                if (act === 'remove') {
+                    if (!confirm(AIAWords.w('pb.removeConfirm', w.title))) return;
+                    await AIAAuth.api(`/api/dash/widgets/${w.id}`, { method: 'DELETE' });
+                    const m = mounted.get(w.id); if (m && m.handle) m.handle.destroy();
+                    mounted.delete(w.id);
+                    current.widgets = current.widgets.filter((x) => x.id !== w.id);
+                    el.remove();
+                    updateCount(); drawTabs();
+                    if (!current.widgets.length) showEmpty(AIAWords.w('pb.emptyBoard'), 'In chat, ask a question and press 📌 Pin on the answer to add it here.');
+                    toast('Widget removed');
+                }
+            });
+            if (edit) dragHandlers(el);
+            return el;
+        }
+
+        // Ask again in chat. On a dashboard this login may change, the link names
+        // the widget, so the answer can replace this widget instead of making a new one.
+        function askAgainLink(w) {
+            const q = new URLSearchParams({ q: w.question || w.title });
+            if (current.editable) { q.set('widget', w.id); q.set('wt', w.title); q.set('dn', current.name); q.set('dd', current.id); }
+            return '/?' + q.toString();
+        }
+
+        function renameWidget(w, el) {
+            inlineEdit(el.querySelector('[data-title]'), async (title) => {
+                await saveWidget(w.id, { title });
+                w.title = title;
+            });
+        }
+
+        async function saveWidget(id, body) {
+            try { await AIAAuth.api(`/api/dash/widgets/${id}`, { method: 'PATCH', body }); }
+            catch (e) { toast(esc(e.message)); throw e; }
+        }
+        // Chart changes (type, sort, top N…) are saved shortly after the user stops clicking.
+        const saveSpec = debounce((id, spec) => saveWidget(id, { spec }).catch(() => {}), 700);
+
+        function mountViz(w, el, rows) {
+            const m = mounted.get(w.id) || {};
+            if (m.handle) m.handle.destroy();
+            const body = el.querySelector('.w-body');
+            body.innerHTML = '<div></div>';
+            const spec = Viz.suggest(rows, w.question || '', w.spec);
+            m.handle = Viz.mount(body.firstElementChild, rows, spec, {
+                height: CHART_H[el.dataset.size] || 280,
+                filename: w.title.replace(/[^\w-]+/g, '_').slice(0, 60),
+                // Chart changes on a view-only dashboard last until the page is left.
+                onChange: (s) => { w.spec = s; if (current.editable) saveSpec(w.id, s); },
+                // Drilling stays inside the widget. A level the rows cannot show is
+                // asked in the background, in this page's own conversation.
+                meta: { question: w.question || w.title },
+                fetchDrill: async (picks, meta) => {
+                    const where = picks.map((p) => `${p.column.replace(/_/g, ' ')} = "${p.value}"`).join(' and ');
+                    const q = `For "${meta.question}": drill into ${where}: break it down one level deeper ` +
+                        `(for example city to hospital to BD, lender to RAG status, month to day), keeping the same metrics and period.`;
+                    const me = AIAAuth.get() || {};
+                    const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question: q, username: me.username, role: me.role, session_id: DRILL_SESSION }) });
+                    const data = await res.json();
+                    if (data.error) throw new Error(data.error);
+                    return { rows: data.raw_data, chart: data.chart, text: data.ai_response, meta: { question: q } };
+                },
+            });
+            m.rows = rows;
+            mounted.set(w.id, m);
+        }
+
+        async function loadWidget(w, el, force) {
+            const body = el.querySelector('.w-body');
+            const meta = el.querySelector('[data-meta]');
+            const btn = el.querySelector('[data-act="refresh"]');
+            btn.disabled = true; btn.textContent = '…';
+            if (!mounted.get(w.id)) body.innerHTML = '<div class="w-state"><span class="spin"></span>Loading…</div>';
+            try {
+                const out = await AIAAuth.api(`/api/dash/widgets/${w.id}/data`, { method: 'POST', body: { force: !!force } });
+                if (out.error) {
+                    body.innerHTML = `<div class="w-state">⚠️ ${esc(out.error)}</div>`;
+                } else if (!out.rows || !out.rows.length) {
+                    mounted.delete(w.id);
+                    body.innerHTML = '<div class="w-state">No data for this period yet.</div>';
+                } else {
+                    mountViz(w, el, out.rows);
+                }
+                const m = mounted.get(w.id);
+                if (m) m.refreshedAt = out.refreshed_at;
+                meta.textContent = `${w.question || ''}${w.question ? ' · ' : ''}Updated ${ago(out.refreshed_at)}`;
+                meta.dataset.ts = out.refreshed_at || '';
+            } catch (e) {
+                body.innerHTML = `<div class="w-state">⚠️ ${esc(e.message)}</div>`;
+            } finally {
+                btn.disabled = false; btn.textContent = '↻';
+            }
+        }
+
+        // Refresh all / auto-refresh: the widgets already loaded, three at a time, so a
+        // big dashboard does not flood Metabase. One not scrolled to yet loads when it is
+        // (fresh, after Refresh all).
+        function loadAll(force) {
+            current.widgets.forEach((w) => {
+                if (!seen || started.has(w.id)) enqueue(w, force);
+                else if (force) forced.add(w.id);
+            });
+        }
+        $('refresh-all').addEventListener('click', () => { if (current) loadAll(true); });
+
+        // Keep "Updated 3 min ago" honest without re-fetching.
+        setInterval(() => {
+            document.querySelectorAll('[data-meta]').forEach((m) => {
+                const ts = Number(m.dataset.ts);
+                if (!ts) return;
+                const w = current && current.widgets.find((x) => x.id === m.closest('.w').dataset.id);
+                if (w) m.textContent = `${w.question || ''}${w.question ? ' · ' : ''}Updated ${ago(ts)}`;
+            });
+        }, 30000);
+
+        function setAutoRefresh() {
+            clearInterval(refreshTimer);
+            const mins = Number($('auto-refresh').value);
+            if (mins > 0) refreshTimer = setInterval(() => { if (current && !document.hidden) loadAll(false); }, mins * 60000);
+        }
+        $('auto-refresh').addEventListener('change', () => {
+            store.set(`aia_refresh_${current.id}`, $('auto-refresh').value);
+            setAutoRefresh();
+            toast($('auto-refresh').value === '0' ? 'Auto-refresh off' : `Refreshing every ${$('auto-refresh').selectedOptions[0].text.replace('Every ', '')}`);
+        });
+
+        // ── ordering: drag the ⋮⋮ handle, or use Move earlier / later ────
+        async function saveOrder() {
+            const ids = [...$('grid').querySelectorAll('.w')].map((x) => x.dataset.id);
+            current.widgets.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+            try { await AIAAuth.api(`/api/dash/${current.id}/order`, { method: 'PUT', body: { widget_ids: ids } }); }
+            catch (e) { toast(esc(e.message)); }
+        }
+        function move(id, delta) {
+            const el = $('grid').querySelector(`[data-id="${id}"]`);
+            const sib = delta < 0 ? el.previousElementSibling : el.nextElementSibling;
+            if (!sib) return;
+            if (delta < 0) $('grid').insertBefore(el, sib); else $('grid').insertBefore(sib, el);
+            saveOrder();
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        let dragged = null;
+        function dragHandlers(el) {
+            const grip = el.querySelector('.w-grip');
+            grip.addEventListener('dragstart', (e) => {
+                dragged = el;
+                el.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', el.dataset.id);
+                try { e.dataTransfer.setDragImage(el, 40, 20); } catch (err) { /* ignore */ }
+            });
+            grip.addEventListener('dragend', () => {
+                el.classList.remove('dragging');
+                document.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
+                dragged = null;
+            });
+            el.addEventListener('dragover', (e) => {
+                if (!dragged || dragged === el) return;
+                e.preventDefault();
+                const r = el.getBoundingClientRect();
+                const after = e.clientX > r.left + r.width / 2;
+                el.classList.toggle('drop-after', after);
+                el.classList.toggle('drop-before', !after);
+            });
+            el.addEventListener('dragleave', () => el.classList.remove('drop-before', 'drop-after'));
+            el.addEventListener('drop', (e) => {
+                if (!dragged || dragged === el) return;
+                e.preventDefault();
+                const after = el.classList.contains('drop-after');
+                el.classList.remove('drop-before', 'drop-after');
+                $('grid').insertBefore(dragged, after ? el.nextElementSibling : el);
+                saveOrder();
+            });
+        }
+
+        // ── start ────────────────────────────────────────────────────────
+        (async function start() {
+            const stored = AIAAuth.get();
+            if (!stored || !stored.token) { location.href = '/'; return; }
+            // Asked for at once; each step below waits only for its own answer.
+            const meP = AIAAuth.api('/api/me');
+            const flP = AIAAuth.api('/api/flags');
+            const listP = loadList();
+            flP.catch(() => {}); listP.catch(() => {});     // handled where awaited
+            try {
+                const me = await meP;
+                $('user-chip').textContent = me.role ? `${me.username} · ${me.role}` : me.username;
+                $('user-chip').classList.remove('hidden');
+                try { const fl = await flP; AIAWords.use(fl); homeOn = !!fl.HOME_LANDING; if (fl.CHAT_WIDGET && window.AIAChat) AIAChat.enable(); if (fl.HOME_LANDING) { const cl = $('chat-link'); cl.href = '/home'; cl.innerHTML = '🏠<span class="hidden sm:inline"> Home</span>'; } } catch (e) { /* no landing page */ }
+                await listP;
+            } catch (e) {
+                if (e.status !== 401) showEmpty(AIAWords.w('pb.unavailable'), e.message);
+                return;
+            }
+            // A link to a dashboard opens its list; otherwise the list last used,
+            // or Default when there are defaults to show.
+            if (dashError) toast(AIAWords.w('pb.savedUnavailable', esc(dashError)), 6000);
+            const want = dashboards.find((d) => d.id === (new URLSearchParams(location.search).get('d') || store.get('aia_last_dashboard')));
+            const saved = store.get('aia_dash_section');
+            const sec = dashError ? 'default' : want ? (want.shared ? 'default' : 'mine')
+                : (saved === 'default' || saved === 'mine') ? saved
+                : (dashboards.some((d) => d.shared) ? 'default' : 'mine');
+            showSection(sec, want && want.id);
+        })();
+    })();
+    </script>
+</body>
+</html>

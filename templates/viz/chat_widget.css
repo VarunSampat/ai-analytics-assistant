@@ -1,0 +1,21 @@
+        /* The floating chat (viz/chat_widget.html): half the screen from the
+           right, or all of it. While it is open at half the screen the page
+           moves into the other half instead of hiding under it. */
+        body { transition: padding-right .25s ease; }
+        @media (min-width: 1100px) { body.chat-half { padding-right: 50vw; } }
+        #chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 40; display: flex; align-items: center; gap: 8px;
+                    padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 14px;
+                    background: var(--accent-strong); color: var(--on-accent); box-shadow: var(--shadow-lg); }
+        #chat-fab:hover { background: var(--accent-d); }
+        #chat-fab.hidden { display: none; }
+        #chat-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 50vw; min-width: 420px; max-width: 100vw; z-index: 50;
+                      display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border);
+                      box-shadow: var(--shadow-lg); transform: translateX(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1), width .25s ease; }
+        #chat-panel.open { transform: none; }
+        #chat-panel.full { width: 100vw; }
+        @media (max-width: 760px) { #chat-panel { width: 100vw; min-width: 0; } }
+        #chat-panel .bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+        #chat-panel .bar button, #chat-panel .bar a { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+                                                      color: var(--text-dim); background: var(--surface); white-space: nowrap; }
+        #chat-panel .bar button:hover, #chat-panel .bar a:hover { color: var(--accent); border-color: var(--accent-line); }
+        #chat-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }

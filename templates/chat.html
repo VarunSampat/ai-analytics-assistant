@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <!-- Theme first, so the right colours are on before anything paints. -->
+    <script nonce="{{ csp_nonce }}">
+{% include "viz/theme.js" %}
+        // A saved login hides the sign-in screen before anything paints, so
+        // returning from the dashboards does not flash it. The token is still
+        // checked with the server right after; a rejected one brings it back.
+        try {
+            var savedAuth = JSON.parse(localStorage.getItem('aia_auth') || 'null');
+            if (savedAuth && savedAuth.token) document.documentElement.setAttribute('data-signed-in', '');
+        } catch (e) { /* private mode: the sign-in screen shows as usual */ }
+        // Inside the home page's chat panel (?embed=1): no page header of its
+        // own, and every link opens in the main window, not in the panel.
+        var AIA_EMBED = /[?&]embed=1(&|$)/.test(location.search) && window.top !== window;
+        if (AIA_EMBED) {
+            document.documentElement.classList.add('embed');
+            var aiaBase = document.createElement('base');
+            aiaBase.target = '_top';
+            document.head.appendChild(aiaBase);
+        }
+        // Stay on the chat (not the landing page) inside the panel, from the
+        // "Chat page" link (?chat=1) and for deep links that ask a question (?q=).
+        var AIA_STAY = AIA_EMBED || /[?&](chat=1|q=)/.test(location.search);
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Apache ECharts (every chart, shared engine: templates/viz/viz.js) and SheetJS
+         (XLSX export) load on first use: templates/viz/lazy.js. -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+{% include "viz/theme.css" %}
+
+        /* Acme Lending logo (served by the app from djangoproject/brand/). Its
+           small "by Acme Group" tagline is white, so it only shows on dark. */
+        .brand-logo { height: 30px; width: auto; display: block; }
+        .brand-sep { width: 1px; height: 22px; background: var(--border); }
+        @media (max-width: 480px) { .brand-logo { height: 26px; } }
+        /* Page helpers on the theme tokens (theme.css), light and dark. */
+        body { background: var(--bg); color: var(--text); }
+        .surface   { background: var(--surface); }
+        .surface-2 { background: var(--surface-2); }
+        .bd        { border-color: var(--border); }
+        .txt       { color: var(--text); }
+        .txt-dim   { color: var(--text-dim); }
+        .accent-bg { background: var(--accent-strong); }
+        .accent-bg:hover { background: var(--accent-d); }
+        .accent-tx { color: var(--accent); }
+        .chip-accent { border-color: var(--accent-line) !important; background: var(--accent-softer); color: var(--accent); }
+        input::placeholder { color: var(--text-faint); }
+        #login-overlay { background: radial-gradient(1200px 600px at 50% -10%, var(--accent-soft), transparent 60%), var(--bg); }
+        .ai-bubble { box-shadow: var(--shadow-sm); transition: box-shadow .2s ease; }
+        .ai-bubble:hover { box-shadow: var(--shadow-md); }
+        .user-bubble { box-shadow: 0 6px 16px -8px rgba(109,92,240,.55); }
+        /* Welcome panel */
+        .welcome-orb { background: conic-gradient(from 180deg, #6d5cf0, #0ea5e9, #10b981, #f59e0b, #6d5cf0); filter: blur(18px); opacity: .35; }
+        .suggest { border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+        .suggest:hover { border-color: var(--accent-line); background: var(--accent-softer); color: var(--accent); box-shadow: var(--shadow-md); }
+        .suggest .ico { color: var(--accent); }
+        /* Jump to latest */
+        #jump-latest { opacity: 0; transform: translateY(10px) scale(.9); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+        #jump-latest.show { opacity: 1; transform: none; pointer-events: auto; }
+        .restoring .anim-in, .restoring .anim-fade { animation: none !important; }
+        html[data-signed-in] #login-overlay { display: none; }
+        #user-input { transition: box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+        #user-input:focus { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent-line); }
+        #user-input { resize: none; max-height: 168px; line-height: 1.5; overflow-y: hidden; }
+        /* Phone ⋯ menu (same look as the dashboard menus). */
+        .menu:not(.hidden) { animation: aia-pop .18s cubic-bezier(.2,.8,.2,1) both; transform-origin: top right; }
+        .menu { position: absolute; right: 0; top: 100%; margin-top: 6px; z-index: 30; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 4px; min-width: 180px; }
+        .menu button { display: block; width: 100%; text-align: left; font-size: 13px; padding: 8px 10px; border-radius: 8px; color: var(--text); }
+        .menu button:hover { background: var(--hover); }
+        .menu .danger { color: var(--danger); }
+        .menu .danger:hover { background: var(--danger-bg); }
+        .menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+        .menu-note { font-size: 11px; color: var(--text-dim); padding: 6px 10px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* Loading stage text swaps with a short fade. */
+        .stage { transition: opacity .2s ease; }
+        .stage.swap { opacity: 0; }
+        /* Try again, follow-up chips, data freshness. */
+        .retry-btn { border: 1px solid var(--accent-line); background: var(--accent-softer); color: var(--accent); }
+        .followup { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+        .followup:hover { border-color: var(--accent-line); background: var(--accent-softer); color: var(--accent); }
+        .as-of.stale { color: var(--warn-text); }
+        /* Pin dialog: where an admin's new dashboard goes. */
+        .pin-where-opt { cursor: pointer; position: relative; }
+        .pin-where-opt input { position: absolute; opacity: 0; pointer-events: none; }
+        .pin-where-opt span { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+        .pin-where-opt input:checked + span { border-color: var(--accent-line); background: var(--accent-softer); color: var(--accent); font-weight: 500; }
+        .pin-where-opt input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-soft); }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        /* In the home page's chat panel the panel has its own bar: keep only
+           the chat's own controls (new chat, the menu). */
+        .embed header h1, .embed #dash-link, .embed #admin-link, .embed #home-link,
+        .embed #theme-btn, .embed #user-chip { display: none !important; }
+        .embed header .flex.justify-between { justify-content: flex-end; }
+    </style>
+</head>
+<body class="h-screen flex flex-col justify-between txt overflow-x-hidden" style="font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;">
+
+    <!-- PILOT LOGIN OVERLAY: covers the app until a valid credential is entered.
+         Lightweight gate for the pilot (not real auth). -->
+    <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center px-4">
+        <div class="w-full max-w-sm surface border bd rounded-2xl p-6 anim-pop" style="box-shadow: var(--shadow-lg);">
+            <img src="/brand/acme-logo.svg" alt="Acme Lending (sample brand)" class="h-9 w-auto mb-5">
+            <h1 class="text-lg font-semibold txt mb-1">AI Assistant</h1>
+            <p class="text-sm txt-dim mb-5">Please sign in to continue.</p>
+            <label class="block text-xs txt-dim mb-1">Username</label>
+            <input id="login-username" type="text" autocomplete="username"
+                   class="w-full mb-3 px-3 py-2 border bd rounded-lg surface-2 txt text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <label class="block text-xs txt-dim mb-1">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password"
+                   class="w-full mb-4 px-3 py-2 border bd rounded-lg surface-2 txt text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <div id="login-error" class="text-xs text-red-600 mb-3 hidden"></div>
+            <button id="login-btn" type="button"
+                    class="press w-full accent-bg text-white rounded-lg py-2.5 text-sm font-medium">Sign in</button>
+        </div>
+    </div>
+
+    <!-- PIN DIALOG: choose (or create) a dashboard for an answer. -->
+    <div id="pin-dialog" class="fixed inset-0 z-40 hidden items-center justify-center px-4 anim-fade" style="background: var(--overlay);">
+        <div class="w-full max-w-sm surface border bd rounded-2xl p-5 anim-pop" style="box-shadow: var(--shadow-lg);">
+            <h2 class="text-base font-semibold txt mb-1" data-w="pin.title">Pin to a dashboard</h2>
+            <p class="text-xs txt-dim mb-4" data-w="pin.note">The widget re-runs this question's query whenever the dashboard refreshes.</p>
+            <label class="block text-xs txt-dim mb-1" data-w="pin.nameLabel">Widget name</label>
+            <input id="pin-title" type="text" maxlength="80"
+                   class="w-full mb-3 px-3 py-2 border bd rounded-lg surface-2 txt text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <label class="block text-xs txt-dim mb-1" data-w="pin.boardLabel">Dashboard</label>
+            <!-- Admins only: which list to pin into. The list below and a new
+                 dashboard's name both follow it. Default ones are seen by everyone. -->
+            <div id="pin-where" class="hidden mb-2 items-center gap-1.5 flex-wrap text-xs txt-dim">
+                <span class="mr-0.5">Pin to</span>
+                <label class="pin-where-opt"><input type="radio" name="pin-where" value="mine" checked><span data-w="pin.mine">👤 My dashboards</span></label>
+                <label class="pin-where-opt"><input type="radio" name="pin-where" value="default"><span data-w="pin.team">⭐ Default (everyone)</span></label>
+            </div>
+            <div id="pin-list" class="max-h-48 overflow-y-auto space-y-1 mb-2"></div>
+            <input id="pin-new" type="text" maxlength="80" placeholder="…or name a new dashboard"
+                   class="w-full mb-3 px-3 py-2 border bd rounded-lg surface-2 txt text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <div id="pin-error" class="text-xs text-red-600 mb-3 hidden"></div>
+            <div class="flex gap-2 justify-end">
+                <button id="pin-cancel" type="button" class="press text-sm px-4 py-2 rounded-lg border bd txt-dim">Cancel</button>
+                <button id="pin-save" type="button" class="press text-sm px-4 py-2 rounded-lg accent-bg text-white font-medium">Pin</button>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden text-sm rounded-full px-4 py-2" style="background: var(--toast); color: var(--toast-text); box-shadow: var(--shadow-lg);"></div>
+
+    <header class="glass border-b bd px-3 sm:px-4 py-2.5 sm:py-3 sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center gap-2 min-w-0">
+            <h1 class="text-sm sm:text-base font-semibold txt flex items-center gap-2.5 tracking-tight min-w-0 shrink">
+                <img src="/brand/acme-logo.svg" alt="Acme Lending (sample brand)" class="brand-logo shrink-0">
+                <span class="brand-sep hidden sm:block shrink-0"></span>
+                <span class="truncate hidden sm:inline">AI&nbsp;Assistant</span>
+            </h1>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Only for the admin login while the ADMIN_PORTAL flag is on for it. -->
+                <a href="/admin" id="admin-link" title="Admin portal"
+                   class="press hidden text-[10px] sm:text-[11px] px-2 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300 whitespace-nowrap">⚙<span class="hidden sm:inline"> Admin</span></a>
+                <!-- Shows who is signed in; filled after a successful /api/login. -->
+                <!-- The landing page (HOME_LANDING flag): shown when it is on. -->
+                <a href="/home" id="home-link"
+                   class="press hidden text-[10px] sm:text-[11px] px-2 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300 whitespace-nowrap">🏠<span class="hidden sm:inline"> Home</span></a>
+                <a href="/dashboard" id="dash-link"
+                   class="press chip-accent text-[10px] sm:text-[11px] px-2 py-1 rounded-full border font-medium whitespace-nowrap"><span data-w="nav.pinboards">▦<span class="hidden sm:inline"> Dashboards</span></span></a>
+                <!-- On phones the theme and sign-out move into the ⋯ menu. -->
+                <div class="hidden sm:contents">
+                    <button id="theme-btn" type="button"
+                          class="press theme-btn text-[11px] px-2 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300 whitespace-nowrap"></button>
+                    <button id="user-chip" type="button" title="Sign out"
+                          class="press hidden truncate text-[11px] px-2 py-1 rounded-full border bd txt-dim font-medium hover:border-rose-300 hover:text-rose-600"></button>
+                </div>
+                <button id="new-chat-btn" type="button"
+                    class="press text-[10px] sm:text-[11px] px-2 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300 whitespace-nowrap">
+                    ＋<span class="hidden sm:inline"> New chat</span>
+                </button>
+                <div class="relative sm:hidden">
+                    <button id="more-btn" type="button" aria-label="More" aria-haspopup="true" aria-expanded="false"
+                          class="press text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium">⋯</button>
+                    <div id="more-menu" class="menu hidden" role="menu">
+                        <div id="more-user" class="menu-note"></div>
+                        <button id="more-theme" type="button" role="menuitem"></button>
+                        <hr>
+                        <button id="more-signout" type="button" role="menuitem" class="danger">Sign out</button>
+                    </div>
+                </div>
+                <span id="header-model-badge"
+                      class="hidden sm:inline-flex text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium transition-colors">
+                    Auto-routing
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 min-h-0 min-w-0 max-w-4xl w-full mx-auto px-3 sm:px-4 py-5 overflow-y-auto overflow-x-hidden space-y-4" id="chat-box">
+    </main>
+
+    <!-- Shown when the user has scrolled up and a reply lands below. -->
+    <button id="jump-latest" type="button" title="Jump to the latest message"
+            class="press fixed bottom-24 right-4 sm:right-8 z-20 h-10 w-10 rounded-full accent-bg text-white text-lg flex items-center justify-center"
+            style="box-shadow: var(--shadow-lg);">↓</button>
+
+    <footer class="glass border-t bd px-3 sm:px-4 py-2.5 sm:py-3 sticky bottom-0">
+        <div class="max-w-4xl mx-auto">
+            <!-- Shown after "Ask again in chat" on a dashboard widget: answers can replace it. -->
+            <div id="edit-widget" class="hidden anim-fade mb-2 items-center gap-2 text-xs rounded-lg px-3 py-1.5 chip-accent border">
+                <span class="flex-1 min-w-0 truncate" id="edit-widget-text"></span>
+                <button type="button" id="edit-widget-close" class="press shrink-0 px-1" title="Stop editing this widget" data-wt="pin.stopEditing">✕</button>
+            </div>
+            <form id="chat-form" class="flex gap-2 items-end">
+                <!-- Enter sends, Shift+Enter adds a line, ↑ on an empty box brings back earlier questions. -->
+                <textarea
+                    id="user-input"
+                    rows="1"
+                    placeholder="Ask a question..."
+                    title="Enter to send · Shift+Enter for a new line · ↑ for earlier questions"
+                    class="flex-1 min-w-0 surface-2 border bd txt rounded-xl px-3 sm:px-4 py-3 text-base focus:outline-none"
+                    required
+                    autocomplete="off"
+                ></textarea>
+                <button
+                    type="submit" id="send-btn"
+                    class="press accent-bg text-white font-medium rounded-xl px-4 sm:px-6 py-3 shrink-0 flex items-center justify-center gap-2 min-w-[76px]"
+                    style="box-shadow: 0 6px 16px -8px rgba(109,92,240,.7);"
+                >
+                    Send
+                </button>
+            </form>
+        </div>
+    </footer>
+
+    <script nonce="{{ csp_nonce }}">
+{% include "viz/lazy.js" %}
+{% include "viz/viz.js" %}
+{% include "viz/auth.js" %}
+{% include "viz/words.js" %}
+    </script>
+    <script nonce="{{ csp_nonce }}">
+        const chatForm = document.getElementById('chat-form');
+
+        // ── PILOT LOGIN ───────────────────────────────────────────────────
+        // Gate the app behind the login overlay until /api/login accepts a
+        // credential. The token it returns goes with every API call; the server
+        // takes who is asking from it. currentUser is only for display here.
+        let loggedIn = false;
+        let currentUser = { username: null, role: null };
+
+        // ── SESSION ID ────────────────────────────────────────────────────
+        // One id per browser TAB (sessionStorage is per-tab, so two tabs are two
+        // independent conversations). Sent with every question; the backend keys
+        // conversation memory on it, so two people using the app at the same time
+        // never inherit each other's context on a follow-up like "what about June?".
+        function newSessionId() {
+            if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+            return 'sid-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        }
+        function getSessionId() {
+            let sid = null;
+            try {
+                sid = sessionStorage.getItem('nexora_session_id');
+                // One-time migration from the old key so a tab open across the
+                // rename keeps its conversation instead of starting fresh.
+                if (!sid) {
+                    const legacy = sessionStorage.getItem('aia_session_id');
+                    if (legacy) {
+                        sid = legacy;
+                        sessionStorage.setItem('nexora_session_id', sid);
+                        sessionStorage.removeItem('aia_session_id');
+                    }
+                }
+            } catch (e) { /* private mode */ }
+            if (!sid) {
+                sid = newSessionId();
+                try { sessionStorage.setItem('nexora_session_id', sid); } catch (e) { /* ignore */ }
+            }
+            return sid;
+        }
+        let sessionId = getSessionId();
+        const loginOverlay = document.getElementById('login-overlay');
+        const loginBtn = document.getElementById('login-btn');
+        const loginErr = document.getElementById('login-error');
+        const loginUser = document.getElementById('login-username');
+        const loginPass = document.getElementById('login-password');
+        const userChip = document.getElementById('user-chip');
+
+        async function doLogin() {
+            const username = (loginUser.value || '').trim();
+            const password = loginPass.value || '';
+            if (!username || !password) {
+                loginErr.textContent = 'Enter username and password.';
+                loginErr.classList.remove('hidden');
+                return;
+            }
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing in…';
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    AIAAuth.save({ token: data.token, username: data.username || username, role: data.role || null });
+                    loginOverlay.classList.add('anim-pop-shown');   // it was on screen: fade it out
+                    document.documentElement.setAttribute('data-signed-in', '');
+                    loginErr.classList.add('hidden');
+                    loginPass.value = '';                  // don't leave the password in the DOM
+                    signedIn(data.username || username, data.role || null);
+                } else {
+                    loginErr.textContent = data.error || data.detail || 'Invalid credentials.';
+                    loginErr.classList.remove('hidden');
+                }
+            } catch (e) {
+                loginErr.textContent = 'Could not reach the server. Try again.';
+                loginErr.classList.remove('hidden');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign in';
+            }
+        }
+        let overlayTimer = null;
+        // Reveal the app for a signed-in user (fresh login or a stored token).
+        // The Admin link: admin login only, and only while ADMIN_PORTAL is on
+        // for it (the server enforces the same; this just hides the link).
+        async function updateAdminLink(role) {
+            const link = document.getElementById('admin-link');
+            const home = document.getElementById('home-link');
+            link.classList.add('hidden');
+            home.classList.add('hidden');
+            try {
+                const flags = await AIAAuth.api('/api/flags');
+                AIAWords.use(flags);
+                try { drawEditWidget(); } catch (e) { /* the edit bar draws itself later */ }
+                // The landing page is home: go there after signing in, except
+                // inside its chat panel, from its "Chat page" link or a deep link.
+                if (flags.HOME_LANDING) {
+                    if (!AIA_STAY) { location.replace('/home'); return; }
+                    home.classList.remove('hidden');
+                }
+                if (role === 'ADMIN' && flags.ADMIN_PORTAL && currentUser.role === 'ADMIN') link.classList.remove('hidden');
+            } catch (e) { /* links stay hidden */ }
+        }
+
+        function signedIn(username, role) {
+            loggedIn = true;
+            // Keep the identity for question logging on every /api/ask.
+            currentUser = { username, role };
+            userChip.textContent = role ? `${username} · ${role}` : username;
+            userChip.classList.remove('hidden');
+            updateAdminLink(role);
+            if (document.documentElement.hasAttribute('data-signed-in') && !loginOverlay.classList.contains('anim-pop-shown')) {
+                // Hidden before paint (saved login): nothing to fade.
+                loginOverlay.style.display = 'none';
+            } else if (loginOverlay.style.display !== 'none') {
+                loginOverlay.classList.add('anim-out');
+                overlayTimer = setTimeout(() => { loginOverlay.style.display = 'none'; loginOverlay.classList.remove('anim-out'); }, 220);
+            }
+            userInput.focus();
+            restoreTranscript();
+            askFromLink();
+        }
+
+        // A stored token signs straight in: the app (and this tab's chat) shows at
+        // once, and the server confirms the token in the background. If it is
+        // rejected (expired, or the password changed), the sign-in screen comes
+        // back and the chat is cleared from view; signing in again as the same
+        // user restores it. If the server is just unreachable, carry on.
+        (async () => {
+            // Wait for the rest of this script (input, transcript, welcome) to
+            // be set up; this still runs before the first paint.
+            await Promise.resolve();
+            const stored = AIAAuth.get();
+            if (!stored || !stored.token || !stored.username) {
+                document.documentElement.removeAttribute('data-signed-in');
+                return;
+            }
+            signedIn(stored.username, stored.role || null);
+            try {
+                const me = await AIAAuth.api('/api/me');
+                if (me.username !== currentUser.username || me.role !== currentUser.role) {
+                    currentUser = { username: me.username, role: me.role };
+                    userChip.textContent = me.role ? `${me.username} · ${me.role}` : me.username;
+                }
+            } catch (e) {
+                if (e.status === 401) showSignIn();
+            }
+        })();
+
+        // A token the server rejects mid-session (expired, password changed).
+        AIAAuth.onSignedOut = () => showSignIn();
+
+        function showSignIn() {
+            clearTimeout(overlayTimer);
+            loggedIn = false;
+            currentUser = { username: null, role: null };
+            transcript = [];
+            renderWelcome();
+            updateHeaderModel(null);
+            userChip.classList.add('hidden');
+            document.getElementById('admin-link').classList.add('hidden');
+            document.documentElement.removeAttribute('data-signed-in');
+            loginOverlay.style.display = '';
+            loginOverlay.classList.remove('anim-out');
+            loginOverlay.classList.add('anim-pop-shown');
+            loginUser.focus();
+        }
+
+        userChip.addEventListener('click', () => {
+            if (!confirm('Sign out of AI Assistant?')) return;
+            AIAAuth.clear();
+            clearTranscript();
+            location.href = '/';
+        });
+
+        // /?q=... (from a dashboard's "Ask in chat") asks that question once signed in.
+        function askFromLink() {
+            const params = new URLSearchParams(location.search);
+            const q = params.get('q');
+            if (!q) return;
+            // From a dashboard widget's "Ask again in chat": answers can update that widget.
+            if (params.get('widget')) {
+                setEditWidget({ id: params.get('widget'), title: params.get('wt') || 'widget',
+                                dashboard: params.get('dn') || 'its dashboard', dashboardId: params.get('dd') || '' });
+            }
+            history.replaceState(null, '', location.pathname);
+            setTimeout(() => sendMessage(q), 50);
+        }
+
+        loginBtn.addEventListener('click', doLogin);
+        loginPass.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+        loginUser.addEventListener('keydown', (e) => { if (e.key === 'Enter') loginPass.focus(); });
+        const userInput = document.getElementById('user-input');
+        const chatBox = document.getElementById('chat-box');
+
+        const datasetStore = {};
+        let datasetCounter = 0;
+        let lastUserQuestion = '';   // used by chart detection (explicit 'line'/'bar')
+
+        // ── AUTO-SCROLL ───────────────────────────────────────────────────
+        // Keeps the newest message in view as the conversation grows. Passing
+        // force=true always scrolls (used for the user's own message and the
+        // loading bubble). Without force, it only scrolls when the user is
+        // already near the bottom — so scrolling up to read an earlier table
+        // isn't yanked away when a reply arrives.
+        function scrollToBottom(force) {
+            const distance = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
+            if (force || distance < 120) {
+                chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        // Tables, charts and KPI cards change height AFTER the message is added
+        // (images/canvases lay out late), which would leave the view short of the
+        // bottom. Watching the container re-scrolls once the height settles.
+        const _scrollObserver = new ResizeObserver(() => scrollToBottom(false));
+
+        // ── MODEL BADGE STYLING ───────────────────────────────────────────
+        // The ONE place color carries meaning: violet = Claude, cyan = GPT.
+        // Tuned for a white background (deeper text, soft tinted fill).
+        function modelBadge(model) {
+            if (!model) return null;
+            const m = model.toLowerCase();
+            if (m.includes('claude')) {
+                return { cls: 'text-violet-700 bg-violet-50 border-violet-200', dot: 'bg-violet-500', label: 'Claude' };
+            } else if (m.includes('terra')) {
+                // Complex OpenAI tier — violet (the "strong model" color slot).
+                return { cls: 'text-violet-700 bg-violet-50 border-violet-200', dot: 'bg-violet-500', label: model };
+            } else if (m.includes('luna') || m.includes('mini') || m.includes('nano')) {
+                // Cheap/fast tier — cyan.
+                return { cls: 'text-cyan-700 bg-cyan-50 border-cyan-200', dot: 'bg-cyan-500', label: model };
+            } else {
+                return { cls: 'text-sky-700 bg-sky-50 border-sky-200', dot: 'bg-sky-500', label: model };
+            }
+        }
+
+        // Header reflects the most recent model; messages keep their own badge.
+        // Hidden on phones (the per-message badge already shows it) so the header
+        // doesn't overflow on narrow screens.
+        function updateHeaderModel(model) {
+            const el = document.getElementById('header-model-badge');
+            if (!el) return;
+            const b = modelBadge(model);
+            if (!b) {
+                el.className = 'hidden sm:inline-flex text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium transition-colors';
+                el.textContent = 'Auto-routing';
+                return;
+            }
+            el.className = `hidden sm:inline-flex text-[11px] px-2.5 py-1 rounded-full border font-medium transition-colors items-center gap-1.5 ${b.cls}`;
+            el.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${b.dot}"></span>${b.label}`;
+        }
+
+        // ── DOWNLOAD HELPERS ──────────────────────────────────────────────
+
+        function timestampedName(ext) {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+            return `aia_intelligence_data_${stamp}.${ext}`;
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadCSV(datasetId) {
+            const rows = datasetStore[datasetId];
+            if (!rows || !rows.length) return;
+            const columns = Object.keys(rows[0]);
+            const escape = (v) => {
+                let s = (v === null || v === undefined) ? '' : String(v);
+                // A cell starting with = + - @ (or a tab/CR) runs as a formula in
+                // Excel; data such as a borrower-entered name must not. Numbers stay numbers.
+                if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+                if (/[",\n\r]/.test(s)) { s = '"' + s.replace(/"/g, '""') + '"'; }
+                return s;
+            };
+            const lines = [columns.map(escape).join(',')];
+            rows.forEach(row => { lines.push(columns.map(col => escape(row[col])).join(',')); });
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            triggerDownload(blob, timestampedName('csv'));
+        }
+
+        // SheetJS loads on the first Excel download (templates/viz/lazy.js).
+        async function downloadXLSX(datasetId) {
+            const rows = datasetStore[datasetId];
+            if (!rows || !rows.length) return;
+            try { await AIALazy.load('xlsx'); } catch (e) { /* the message below */ }
+            if (typeof XLSX === 'undefined') {
+                alert('Spreadsheet library failed to load. Please check your connection and try again.');
+                return;
+            }
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Results');
+            XLSX.writeFile(workbook, timestampedName('xlsx'));
+        }
+
+        // "Data as of": the newest change in the data, from the server. Older
+        // than a day means recent activity may be missing, so it turns amber.
+        function asOfLabel(v) {
+            if (!v) return null;
+            const d = new Date(String(v).replace(' ', 'T'));
+            if (isNaN(d)) return null;
+            const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+            const day = d.toDateString() === new Date().toDateString()
+                ? 'today' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+            const hours = (Date.now() - d) / 36e5;
+            const stale = hours > 26;
+            return { text: `${day}, ${time}`, stale,
+                     title: stale ? `The newest change in the data is ${Math.round(hours / 24)} day(s) old, so recent activity may be missing.`
+                                  : 'The newest change in the data this answer reads from.' };
+        }
+
+        // Up to three next questions for a result, read from its columns
+        // (no extra AI call): split it, trend it, compare it, check it to target.
+        function suggestFollowUps(rows) {
+            const a = Viz.analyze(rows);
+            if (!a.numeric.length) return [];
+            const has = (re) => a.labels.some((c) => re.test(c));
+            const time = a.temporal || has(/month|date|week|year|period|day/i);
+            const keep = 'keeping the same metrics, period and filters';
+            const out = [];
+            if (time && !has(/lender/i)) out.push(['Split by lender', `Split the previous result by lender, ${keep}.`]);
+            if (!time) out.push(['Month wise trend', 'Show the previous result month wise for the last 6 months, keeping the same metrics and filters.']);
+            if (!has(/city|hospital/i)) out.push(['Split by city', `Split the previous result by city, ${keep}.`]);
+            if (!time) out.push(['Compare with last month', 'Compare the previous result with the same period last month, keeping the same metrics and filters.']);
+            if (!a.numeric.some((c) => /target|achiev/i.test(c)) && a.numeric.some((c) => /disb|qec|gmv|amount|count/i.test(c))) {
+                out.push(['Against target', `Show the previous result against target, ${keep}.`]);
+            }
+            return out.slice(0, 3);
+        }
+
+        // ── MESSAGE RENDERING ─────────────────────────────────────────────
+
+        function appendMessage(text, isUser, metaMode = null, sql = null, rawData = null, model = null, summarized = false, extra = {}) {
+            // Kept in this tab's transcript, so coming back from the dashboards
+            // shows the same conversation (extra.entry when replaying it).
+            const entry = extra.restoring ? extra.entry : recordMessage(isUser
+                ? { kind: 'user', text }
+                : { kind: 'ai', text, mode: metaMode, model, rows: rawData || null, chart: extra.chart || null,
+                    resultId: extra.resultId || null, question: extra.question || lastUserQuestion,
+                    dataAsOf: extra.dataAsOf || null, capped: !!extra.capped });
+            const wrapper = document.createElement('div');
+            wrapper.className = isUser ? 'flex justify-end' : 'flex flex-col items-start gap-1.5 w-full';
+
+            // User bubble = accent; AI bubble = light surface with border.
+            wrapper.classList.add('anim-in');
+            let bubbleClass = isUser
+                ? 'user-bubble accent-bg text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%] break-words'
+                : 'ai-bubble surface border bd txt rounded-2xl rounded-tl-sm px-3 sm:px-4 py-2.5 max-w-full w-full min-w-0 overflow-hidden break-words';
+
+            let content = `<div class="${bubbleClass}">`;
+
+            if (!isUser && model) {
+                const b = modelBadge(model);
+                if (b) {
+                    content += `
+                        <div class="mb-2 inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${b.cls}">
+                            <span class="h-1.5 w-1.5 rounded-full ${b.dot}"></span>${b.label}
+                        </div>`;
+                }
+            }
+
+            content += `<div class="leading-relaxed whitespace-pre-wrap">${text}</div>`;
+            if (extra.retry) {
+                content += `<button type="button" data-retry class="retry-btn press mt-3 text-sm font-medium rounded-lg px-3.5 py-1.5">↻ Try again</button>`;
+            }
+
+            let datasetId = null;
+            if (!isUser && rawData && rawData.length > 0) {
+                const isErrorPayload = rawData.length === 1 && Object.prototype.hasOwnProperty.call(rawData[0], 'Error');
+
+                if (!isErrorPayload) {
+                    datasetId = `ds_${datasetCounter++}`;
+                    datasetStore[datasetId] = rawData;
+                    content += `
+                        <div class="mt-3 flex items-center gap-2 flex-wrap">
+                            <span class="text-xs txt-dim mr-1 w-full sm:w-auto mb-1 sm:mb-0" ${extra.capped ? 'title="The result was cut here; narrow the period or ask for a summary for the full picture."' : ''}>${rawData.length.toLocaleString('en-IN')}${extra.capped ? '+' : ''} record${rawData.length === 1 ? '' : 's'}${extra.capped ? ' (cut, partial)' : ''}</span>
+                            <button data-download="csv" data-dataset="${datasetId}"
+                                class="press flex-1 sm:flex-none justify-center text-sm font-medium flex items-center gap-2 accent-bg text-white rounded-lg px-4 py-2.5 shadow-sm">
+                                <span class="text-base leading-none">↓</span> CSV
+                            </button>
+                            <button data-download="xlsx" data-dataset="${datasetId}"
+                                class="press flex-1 sm:flex-none justify-center text-sm font-medium flex items-center gap-2 accent-bg text-white rounded-lg px-4 py-2.5 shadow-sm">
+                                <span class="text-base leading-none">↓</span> Excel
+                            </button>
+                        </div>`;
+                }
+
+                // Chart, cards or table, with a toolbar the user can change it from.
+                // Filled after innerHTML is set (ECharts needs the element in the DOM).
+                content += `<div data-viz></div>`;
+            }
+
+            content += `</div>`;
+
+            // The generated SQL is intentionally NOT rendered for the pilot. The
+            // backend still returns it (data.generated_sql) and still logs it to
+            // the server console, but it never enters the DOM — so it can't be
+            // read via Inspect Element. To re-enable, swap the block below for
+            // the commented-out original further down.
+            const asOf = !isUser && datasetId ? asOfLabel(extra.dataAsOf) : null;
+            if (!isUser && (metaMode || asOf)) {
+                content += `
+                    <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11px] txt-dim px-1 max-w-full">
+                        ${metaMode ? `<span class="font-mono">${metaMode}</span>` : ''}
+                        ${metaMode && asOf ? '<span class="opacity-70">·</span>' : ''}
+                        ${asOf ? `<span class="as-of ${asOf.stale ? 'stale' : ''}" title="${Viz.esc(asOf.title)}">${asOf.stale ? '⚠ ' : ''}Data as of ${Viz.esc(asOf.text)}</span>` : ''}
+                    </div>`;
+            }
+            const followUps = !isUser && datasetId && !extra.restoring ? suggestFollowUps(rawData) : [];
+            if (followUps.length) {
+                content += `<div data-followups class="flex flex-wrap gap-1.5 px-1 pt-0.5">
+                    ${followUps.map(([label], k) => `<button type="button" data-followup="${k}" style="animation-delay:${120 + k * 50}ms"
+                        class="followup press anim-in text-xs rounded-full px-3 py-1.5">${Viz.esc(label)}</button>`).join('')}
+                </div>`;
+            }
+
+            /* ---- ORIGINAL "View SQL" MARKUP — re-enable by replacing the block
+                    above with this one, and uncommenting the handler below. ----
+            if (!isUser && metaMode) {
+                content += `
+                    <div class="flex items-center gap-2 text-[11px] txt-dim font-mono px-1 max-w-full">
+                        <span>${metaMode}</span>`;
+                if (sql) {
+                    // Escape the SQL for safe display inside the <pre>.
+                    const sqlEsc = sql.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    content += `
+                        <span class="opacity-70">·</span>
+                        <button type="button" data-sql-toggle
+                            class="accent-tx hover:underline">View SQL</button>
+                    </div>
+                    <pre data-sql-block class="hidden mt-1 mx-1 p-3 surface-2 border bd rounded-lg text-[11px] txt overflow-x-auto whitespace-pre-wrap font-mono">${sqlEsc}</pre>`;
+                } else {
+                    content += `</div>`;
+                }
+            }
+            ---- end original ---- */
+
+            wrapper.innerHTML = content;
+
+            // Try again: the failed answer goes away and the same question runs again.
+            const retryBtn = wrapper.querySelector('[data-retry]');
+            if (retryBtn) retryBtn.addEventListener('click', () => {
+                if (busy) return;
+                transcript = transcript.filter((item) => item !== entry);
+                saveTranscriptSoon();
+                wrapper.remove();
+                extra.retry();
+            });
+            wrapper.querySelectorAll('[data-followup]').forEach((btn) => btn.addEventListener('click', () => {
+                const [label, question] = followUps[+btn.getAttribute('data-followup')];
+                sendMessage(question, `↪ ${label}`);
+            }));
+
+            if (datasetId) {
+                wrapper.querySelectorAll('[data-download]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-dataset');
+                        if (btn.getAttribute('data-download') === 'csv') downloadCSV(id);
+                        else downloadXLSX(id);
+                    });
+                });
+            }
+
+            const vizEl = wrapper.querySelector('[data-viz]');
+            if (vizEl) {
+                const question = extra.question || lastUserQuestion;
+                // A restored answer comes back with the chart settings the user left it on.
+                Viz.mount(vizEl, rawData, Viz.suggest(rawData, question, (entry && entry.spec) || extra.chart), {
+                    filename: timestampedName('png').replace(/\.png$/, ''),
+                    onChange: (spec) => { if (entry) { entry.spec = spec; saveTranscriptSoon(); } },
+                    // Only answers the server remembers can be pinned (not DRR bulletins).
+                    meta: extra.resultId ? { resultId: extra.resultId, question } : null,
+                    onPin: (spec, btn, meta) => openPinDialog({ resultId: meta.resultId, question: meta.question, spec, btn }),
+                    // Drilling stays inside this chart: a level the rows cannot show is
+                    // fetched in the background and replaces the chart, not a new message.
+                    fetchDrill: async (picks, meta) => {
+                        const q = drillQuestion(picks, meta.question);
+                        const data = await askApi(q);
+                        if (data.error) throw new Error(data.error);
+                        if (data.model) updateHeaderModel(data.model);
+                        return { rows: data.raw_data, chart: data.chart, text: data.ai_response,
+                                 meta: data.result_id ? { resultId: data.result_id, question: q } : null };
+                    },
+                    // While editing a dashboard widget, an answer can replace it in place.
+                    onUpdate: editWidget && !extra.restoring ? (spec, btn, meta) => updateWidget(meta, spec, btn) : null,
+                    updateLabel: editWidget ? `Update “${editWidget.title}”` : null,
+                });
+            }
+
+            /* ---- "View SQL" toggle handler — uncomment to re-enable. ----
+            const sqlToggle = wrapper.querySelector('[data-sql-toggle]');
+            const sqlBlock = wrapper.querySelector('[data-sql-block]');
+            if (sqlToggle && sqlBlock) {
+                sqlToggle.addEventListener('click', () => {
+                    const hidden = sqlBlock.classList.toggle('hidden');
+                    sqlToggle.textContent = hidden ? 'View SQL' : 'Hide SQL';
+                });
+            }
+            ---- end handler ---- */
+
+            // Follow-up chips only ever sit under the newest answer.
+            chatBox.querySelectorAll('[data-followups]').forEach((el) => el.remove());
+            chatBox.appendChild(wrapper);
+            if (!isUser && summarized) showSummarizedNote();
+            // The user's own message always pulls the view down; replies only do
+            // so if the user hasn't scrolled up to read something older.
+            scrollToBottom(isUser);
+            // Re-scroll once tables/charts/cards finish laying out and change height.
+            try { _scrollObserver.observe(wrapper); } catch (e) { /* older browsers */ }
+        }
+
+        // Shows a small, unobtrusive note that older conversation was compressed
+        // into memory on this turn. Purely informational — it appears AFTER the
+        // fact (summarization already ran on the backend before the reply arrived).
+        function showSummarizedNote() {
+            const note = document.createElement('div');
+            note.className = 'anim-fade flex items-center gap-1.5 my-1 px-1 text-[11px] txt-dim';
+            note.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Earlier conversation summarized to save memory</span>`;
+            chatBox.appendChild(note);
+            scrollToBottom(false);
+        }
+
+        // New chat: clear THIS session's server-side memory (never anyone else's),
+        // then rotate to a fresh session id so the new conversation starts clean.
+        document.getElementById('new-chat-btn').addEventListener('click', async () => {
+            try {
+                await AIAAuth.api('/api/reset', { method: 'POST', body: { session_id: sessionId } });
+            } catch (e) { /* ignore network error; still clear UI */ }
+            sessionId = newSessionId();
+            try { sessionStorage.setItem('nexora_session_id', sessionId); } catch (e) { /* ignore */ }
+            clearTranscript();
+            setEditWidget(null);
+            renderWelcome();
+            updateHeaderModel(null);
+        });
+
+        // ── EDITING A DASHBOARD WIDGET ────────────────────────────────────
+        // Set by "Ask again in chat" on a widget. Kept for this tab until New
+        // chat or ✕, so follow-up questions can refine it before updating.
+        const EDIT_KEY = 'aia_edit_widget';
+        let editWidget = null;
+        try { editWidget = JSON.parse(sessionStorage.getItem(EDIT_KEY) || 'null'); } catch (e) { /* ignore */ }
+        function setEditWidget(w) {
+            editWidget = w;
+            try { w ? sessionStorage.setItem(EDIT_KEY, JSON.stringify(w)) : sessionStorage.removeItem(EDIT_KEY); } catch (e) { /* ignore */ }
+            drawEditWidget();
+        }
+        function drawEditWidget() {
+            const bar = document.getElementById('edit-widget');
+            bar.classList.toggle('hidden', !editWidget);
+            bar.classList.toggle('flex', !!editWidget);
+            if (editWidget) {
+                document.getElementById('edit-widget-text').innerHTML = AIAWords.w('pin.editing', Viz.esc(editWidget.title), Viz.esc(editWidget.dashboard));
+            }
+        }
+        document.getElementById('edit-widget-close').addEventListener('click', () => setEditWidget(null));
+        drawEditWidget();
+
+        async function updateWidget(meta, spec, btn) {
+            if (!editWidget) return;
+            const w = editWidget;
+            btn.disabled = true;
+            try {
+                const out = await AIAAuth.api(`/api/dash/widgets/${encodeURIComponent(w.id)}/source`, { method: 'PUT',
+                    body: { session_id: sessionId, result_id: meta.resultId, spec } });
+                btn.textContent = '✓ Updated';
+                btn.classList.add('done');
+                toast(`Updated <b>${Viz.esc(out.title)}</b> on ${Viz.esc(out.dashboard_name)} · <a class="underline" href="/dashboard?d=${encodeURIComponent(out.dashboard_id)}">Open</a>`);
+            } catch (e) {
+                btn.disabled = false;
+                toast(Viz.esc(e.status === 404 ? 'That widget no longer exists.' : e.message));
+                if (e.status === 404) setEditWidget(null);
+            }
+        }
+
+        // Renders a clarifying question with clickable option chips. The user can
+        // click an option OR just type a custom answer in the input as normal.
+        function appendClarification(clarify, model, replay = null) {
+            if (!replay) recordMessage({ kind: 'clarify', clarify, model });
+            chatBox.querySelectorAll('[data-followups]').forEach((el) => el.remove());
+            const wrapper = document.createElement('div');
+            wrapper.className = 'anim-in flex flex-col items-start gap-1.5 w-full';
+
+            let content = `<div class="ai-bubble surface border bd txt rounded-2xl rounded-tl-sm px-3 sm:px-4 py-2.5 max-w-full min-w-0 break-words">`;
+            if (model) {
+                const b = modelBadge(model);
+                if (b) content += `<div class="mb-2 inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${b.cls}"><span class="h-1.5 w-1.5 rounded-full ${b.dot}"></span>${b.label}</div>`;
+            }
+            content += `<div class="leading-relaxed">${Viz.esc(clarify.question || 'Could you clarify?')}</div>`;
+            const opts = (clarify.options || []);
+            if (opts.length) {
+                content += `<div class="mt-3 flex flex-wrap gap-2">`;
+                opts.forEach(opt => {
+                    const safe = Viz.esc(opt);
+                    content += `<button type="button" data-clarify-opt="${safe}"
+                        class="press text-sm accent-bg text-white rounded-full px-4 py-1.5">${safe}</button>`;
+                });
+                content += `</div>`;
+                content += `<div class="mt-2 text-[11px] txt-dim">Pick one, or type your own answer below.</div>`;
+            }
+            content += `</div>`;
+            wrapper.innerHTML = content;
+
+            wrapper.querySelectorAll('[data-clarify-opt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-clarify-opt');
+                    wrapper.querySelectorAll('[data-clarify-opt]').forEach(b => {
+                        b.disabled = true;
+                        b.classList.add('opacity-50');
+                    });
+                    sendMessage(val);
+                });
+            });
+
+            if (replay && !replay.active) {
+                wrapper.querySelectorAll('[data-clarify-opt]').forEach(b => { b.disabled = true; b.classList.add('opacity-50'); });
+            }
+            chatBox.appendChild(wrapper);
+            scrollToBottom(false);
+        }
+
+        // Core send routine — used by the form AND by clicking a clarify option.
+        // One question to /api/ask with the sign-in token; session_id keeps this
+        // tab's conversation memory separate from the login's other tabs. A
+        // rejected token (401) brings the sign-in screen back (onSignedOut).
+        async function askApi(question) {
+            // The chart engine downloads while the answer is worked on, so a chart is ready when it arrives.
+            AIALazy.load('echarts').catch(() => {});
+            const body = { question, session_id: sessionId };
+            const dash = pageDashboard();
+            if (dash) {
+                body.dashboard = dash;                  // "add a % column" on that dashboard (DASHBOARD_EDITS)
+                const view = pageView();                // its own columns on screen (a My view), which a change adds to
+                if (view) body.view = view;
+            }
+            return AIAAuth.api('/api/ask', { method: 'POST', body });
+        }
+
+        // ── dashboard changes from the chat (DASHBOARD_EDITS) ─────────────
+        // The fixed dashboard this chat panel is open on (/explore/<slug>), if any.
+        function pageDashboard() {
+            if (!AIA_EMBED) return null;
+            try {
+                const m = window.parent.location.pathname.match(/^\/explore\/([a-z0-9-]{1,80})\/?$/);
+                return m ? m[1] : null;
+            } catch (e) { return null; }
+        }
+        // The columns of the user's own view on that page (explore.html's AIAView), or null.
+        function pageView() {
+            try {
+                const f = window.parent.AIAView;
+                return typeof f === 'function' ? f() : null;
+            } catch (e) { return null; }
+        }
+        // The card under the answer: what changes, and the link to its preview.
+        function editCard(c) {
+            const items = (c.changes || []).map((t) => `<li>${Viz.esc(t)}</li>`).join('');
+            const data = (c.data || []).map((d) => `<details class="mt-2 text-xs"><summary class="cursor-pointer txt-dim">From the database · ${Viz.esc(d.label)}: `
+                + `${d.error ? 'could not be built: ' + Viz.esc(d.error) : `${Number(d.kept || 0).toLocaleString('en-IN')} records`} · show the query</summary>`
+                + `<pre class="mt-1 p-2 rounded-lg border bd surface-2 overflow-auto whitespace-pre-wrap" style="max-height: 200px; font-size: 11px">${Viz.esc(d.sql || '')}</pre></details>`).join('');
+            const who = c.for_everyone ? 'Saving it in the preview changes this dashboard for everyone; every version is kept and can be restored.'
+                                       : 'Saving it in the preview keeps it as your own view; the standard dashboard stays as it is.';
+            return `<div class="mt-3 rounded-xl border bd p-3 whitespace-normal">`
+                + `<div class="text-sm font-semibold">✎ ${Viz.esc(c.title || c.slug)}</div>`
+                + (items ? `<ul class="mt-1 text-sm list-disc pl-5">${items}</ul>` : '')
+                + `<div class="mt-1 text-xs txt-dim">${who}</div>${data}`
+                + `<div class="mt-3"><a href="${Viz.esc(c.url)}" data-dash-edit="${Viz.esc(c.id)}" data-slug="${Viz.esc(c.slug)}" `
+                + `class="press inline-flex items-center gap-2 accent-bg text-white text-sm font-medium rounded-lg px-4 py-2.5">👁 Open the preview</a></div></div>`;
+        }
+        // On the same dashboard, the panel asks the page to show the preview (no reload).
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest && e.target.closest('a[data-dash-edit]');
+            if (!a || a.dataset.slug !== pageDashboard()) return;
+            e.preventDefault();
+            window.parent.postMessage({ type: 'aia-dash-edit', id: a.dataset.dashEdit, slug: a.dataset.slug }, location.origin);
+        });
+
+        // display: what the user's bubble shows, when it differs from what is asked.
+        // What the loading bubble says while an answer is worked on, by seconds
+        // waited. The steps are typical, not live progress from the server.
+        const LOADING_STAGES = [
+            [0, 'Understanding your question…'],
+            [3, 'Finding the right data…'],
+            [7, 'Running the query…'],
+            [14, 'Putting the answer together…'],
+            [30, 'Still working, bigger questions take a little longer…'],
+        ];
+        function showLoading() {
+            const el = document.createElement('div');
+            el.className = 'anim-in flex items-start';
+            el.innerHTML = `<div class="ai-bubble surface border bd txt-dim rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-3">
+                <span class="typing"><i></i><i></i><i></i></span><span class="stage text-sm" aria-live="polite">${LOADING_STAGES[0][1]}</span></div>`;
+            const stage = el.querySelector('.stage');
+            const started = Date.now();
+            let shown = 0;
+            const timer = setInterval(() => {
+                const secs = (Date.now() - started) / 1000;
+                let k = shown;
+                while (k + 1 < LOADING_STAGES.length && secs >= LOADING_STAGES[k + 1][0]) k++;
+                if (k === shown) return;
+                shown = k;
+                stage.classList.add('swap');
+                setTimeout(() => { stage.textContent = LOADING_STAGES[k][1]; stage.classList.remove('swap'); }, 200);
+            }, 500);
+            chatBox.appendChild(el);
+            return () => { clearInterval(timer); el.remove(); };
+        }
+
+        // Questions sent from this tab, newest last, for ↑ in the input.
+        const sentQuestions = [];
+        let historyPos = null;   // index into sentQuestions while stepping with ↑/↓
+
+        async function sendMessage(message, display, opts = {}) {
+            message = (message || '').trim();
+            if (!message) return;
+            if (!loggedIn) return;        // no questions before sign-in
+            if (busy) return;             // one question at a time
+            lastUserQuestion = message;   // remember for chart-type detection
+
+            // A retry re-runs the question already on screen, so no second bubble.
+            if (!opts.retry) {
+                appendMessage(Viz.esc(display || message), true);
+                if (!display && sentQuestions[sentQuestions.length - 1] !== message) sentQuestions.push(message);
+            }
+            userInput.value = '';
+            fitInput();
+            historyPos = null;
+
+            const hideLoading = showLoading();
+            setBusy(true);
+            scrollToBottom(true);
+            const retry = () => sendMessage(message, display, { retry: true });
+
+            try {
+                const data = await askApi(message);
+                hideLoading();
+
+                if (data.model) updateHeaderModel(data.model);
+
+                if (data.error) {
+                    // The server's own wording when it has one; the raw error stays small.
+                    const friendly = data.ai_response || 'Sorry, something went wrong while answering that.';
+                    const detail = data.ai_response ? '' : `<div class="mt-1 text-xs txt-dim">${Viz.esc(String(data.error).slice(0, 200))}</div>`;
+                    appendMessage(Viz.esc(friendly) + detail, false, null, null, null, data.model, false, { retry });
+                } else if (data.rate_limited) {
+                    appendMessage(Viz.esc(data.ai_response), false, null, null, null, data.model);
+                } else if (data.dashboard_edit) {
+                    // A change to a dashboard's columns: what changes, and its preview.
+                    appendMessage(Viz.esc(data.ai_response) + editCard(data.dashboard_edit), false, data.mode, null, null, data.model);
+                } else if (data.dashboard) {
+                    // A fixed dashboard: no query ran; the answer is a link to it.
+                    const d = data.dashboard;
+                    appendMessage(`${Viz.esc(data.ai_response)}<div class="mt-3"><a href="${Viz.esc(d.url)}"
+                        class="press inline-flex items-center gap-2 accent-bg text-white text-sm font-medium rounded-lg px-4 py-2.5">📊 Open ${Viz.esc(d.title)}</a></div>`,
+                        false, data.mode);
+                } else if (data.clarify) {
+                    appendClarification(data.clarify, data.model);
+                    if (data.summarized) showSummarizedNote();
+                } else {
+                    appendMessage(Viz.esc(data.ai_response), false, data.mode, data.generated_sql, data.raw_data, data.model, data.summarized,
+                                  { chart: data.chart, resultId: data.result_id, question: display || message, dataAsOf: data.data_as_of,
+                                    capped: !!data.rows_capped });
+                    // The DRR answer carries a second bulletin (top performers).
+                    if (data.ai_response_above) appendMessage(Viz.esc(data.ai_response_above), false);
+                }
+            } catch (err) {
+                hideLoading();
+                if (err.status === 401) return;     // signed out: the sign-in screen is back
+                appendMessage('Could not reach the server. It may be waking up, so give it a few seconds and try again.',
+                              false, null, null, null, null, false, { retry });
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        // The question sent for a drill-down. picks: [{column, value, label}],
+        // e.g. month 2026-10-01 and lender FNDA from a clicked stacked bar.
+        function drillQuestion(picks, base) {
+            const where = picks.map(p => `${p.column.replace(/_/g, ' ')} = "${p.value}"`).join(' and ');
+            return `${base ? `For "${base}": ` : 'From the previous result, '}drill into ${where}: break it down one level deeper ` +
+                `(for example city to hospital to BD, lender to RAG status, month to day), keeping the same metrics, period and filters.`;
+        }
+
+        // ── PIN TO DASHBOARD ──────────────────────────────────────────────
+        const pinDialog = document.getElementById('pin-dialog');
+        const pinTitle = document.getElementById('pin-title');
+        const pinList = document.getElementById('pin-list');
+        const pinNew = document.getElementById('pin-new');
+        const pinErr = document.getElementById('pin-error');
+        const pinSave = document.getElementById('pin-save');
+        const pinWhere = document.getElementById('pin-where');
+        let pinCtx = null;
+        let pinCanShare = false;   // this login may pin to default dashboards
+        let pinDashboards = [];    // the dashboards this login may pin to, both lists
+        const pinGroup = () => (pinCanShare && pinWhere.querySelector('input:checked').value === 'default' ? 'default' : 'mine');
+
+        function toast(html, ms) {
+            const t = document.getElementById('toast');
+            t.innerHTML = html;
+            t.classList.remove('hidden', 'anim-pop'); void t.offsetWidth; t.classList.add('anim-pop');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => t.classList.add('hidden'), ms || 4000);
+        }
+
+        function closePin() { pinDialog.classList.add('hidden'); pinDialog.classList.remove('flex'); pinCtx = null; }
+
+        async function openPinDialog(ctx) {
+            pinCtx = ctx;
+            pinTitle.value = ctx.question.slice(0, 80);
+            pinNew.value = '';
+            pinErr.classList.add('hidden');
+            pinList.innerHTML = '<div class="text-xs txt-dim">Loading…</div>';
+            pinDialog.classList.remove('hidden'); pinDialog.classList.add('flex');
+            [pinDialog, pinDialog.firstElementChild].forEach((n) => { const c = n === pinDialog ? 'anim-fade' : 'anim-pop'; n.classList.remove(c); void n.offsetWidth; n.classList.add(c); });
+            pinTitle.focus(); pinTitle.select();
+            try {
+                // Only dashboards this login may change: its own, plus the defaults for an admin.
+                const listing = await AIAAuth.api('/api/dash');
+                pinDashboards = listing.dashboards.filter((d) => d.editable);
+                pinCanShare = !!listing.can_manage_defaults;
+                pinWhere.classList.toggle('hidden', !pinCanShare);
+                pinWhere.classList.toggle('flex', pinCanShare);
+                // Start in the list of the dashboard pinned to last time.
+                let last = null;
+                try { last = localStorage.getItem('aia_last_dashboard'); } catch (e) { /* ignore */ }
+                const lastDash = pinDashboards.find((d) => d.id === last);
+                pinWhere.querySelector(`[value="${lastDash && lastDash.shared && pinCanShare ? 'default' : 'mine'}"]`).checked = true;
+                drawPinList(last);
+            } catch (e) {
+                pinList.innerHTML = '';
+                pinErr.textContent = e.status === 401 ? 'Please sign in again to pin.' : e.message;
+                pinErr.classList.remove('hidden');
+            }
+        }
+
+        // The dashboards of the chosen list; a new name is created in that list too.
+        function drawPinList(preferId) {
+            const group = pinGroup();
+            const list = pinDashboards.filter((d) => (group === 'default') === !!d.shared);
+            const pick = (list.find((d) => d.id === preferId) || list[0] || {}).id;
+            pinList.innerHTML = list.length ? list.map((d) => `
+                <label class="flex items-center gap-2 px-3 py-2 rounded-lg border bd cursor-pointer hover:border-violet-300 text-sm txt">
+                    <input type="radio" name="pin-dash" value="${d.id}" ${d.id === pick ? 'checked' : ''} class="accent-violet-600">
+                    <span class="flex-1 truncate">${Viz.esc(d.name)}</span>
+                    <span class="text-[11px] txt-dim">${AIAWords.w('pin.count', d.widgets)}</span>
+                </label>`).join('')
+                : `<div class="text-xs txt-dim px-1 py-1">${group === 'default' ? AIAWords.w('pin.noneTeam') : AIAWords.w('pin.noneMine')}</div>`;
+            pinNew.placeholder = list.length ? AIAWords.w('pin.orNew', group === 'default') : AIAWords.w('pin.nameNew', group === 'default');
+            if (!list.length && !pinNew.value && group === 'mine') pinNew.value = AIAWords.w('pin.defaultName');
+            if (list.length && pinNew.value === AIAWords.w('pin.defaultName')) pinNew.value = '';
+        }
+        pinWhere.addEventListener('change', () => {
+            if (pinNew.value === AIAWords.w('pin.defaultName')) pinNew.value = '';
+            drawPinList();
+            if (!pinList.querySelector('input')) pinNew.focus();
+        });
+
+        pinNew.addEventListener('input', () => {
+            if (pinNew.value.trim()) pinList.querySelectorAll('input').forEach(r => { r.checked = false; });
+        });
+        pinList.addEventListener('change', () => { pinNew.value = ''; });
+        document.getElementById('pin-cancel').addEventListener('click', closePin);
+        pinDialog.addEventListener('click', (e) => { if (e.target === pinDialog) closePin(); });
+
+        pinSave.addEventListener('click', async () => {
+            if (!pinCtx) return;
+            const title = pinTitle.value.trim();
+            const newName = pinNew.value.trim();
+            // A typed name means a new dashboard, even with one still ticked above.
+            const picked = newName ? null : pinList.querySelector('input:checked');
+            const shared = pinGroup() === 'default';
+            if (!title) { pinErr.textContent = AIAWords.w('pin.needTitle'); pinErr.classList.remove('hidden'); return; }
+            if (!picked && !newName) { pinErr.textContent = AIAWords.w('pin.needBoard'); pinErr.classList.remove('hidden'); return; }
+            pinSave.disabled = true; pinSave.textContent = 'Pinning…';
+            try {
+                let dashId = picked ? picked.value : null;
+                if (!dashId) dashId = (await AIAAuth.api('/api/dash', { method: 'POST', body: { name: newName, shared } })).id;
+                const out = await AIAAuth.api(`/api/dash/${dashId}/widgets`, { method: 'POST', body: {
+                    session_id: sessionId, result_id: pinCtx.resultId, title, spec: pinCtx.spec,
+                    size: ['table', 'hbar', 'heatmap'].includes(pinCtx.spec.type) ? 'lg' : 'md' } });
+                try { localStorage.setItem('aia_last_dashboard', dashId); } catch (e) { /* ignore */ }
+                if (pinCtx.btn) { pinCtx.btn.textContent = '✓ Pinned'; pinCtx.btn.classList.add('done'); }
+                closePin();
+                toast(`Pinned to <b>${Viz.esc(out.dashboard_name)}</b> · <a class="underline" href="/dashboard?d=${dashId}">Open</a>`);
+            } catch (e) {
+                pinErr.textContent = e.message;
+                pinErr.classList.remove('hidden');
+            } finally {
+                pinSave.disabled = false; pinSave.textContent = 'Pin';
+            }
+        });
+
+        // ── TRANSCRIPT ────────────────────────────────────────────────────
+        // What this tab's chat shows, kept in sessionStorage so leaving for the
+        // dashboards (or reloading) and coming back redraws the same messages,
+        // charts and chart settings. It follows the server's conversation
+        // memory: one per tab, tied to the session id and the signed-in user.
+        // New chat and Sign out clear it.
+        const TRANSCRIPT_KEY = 'aia_transcript_v2';   // v2: answers stored escaped
+        let transcript = [];
+        let saveTimer = null;
+
+        function recordMessage(item) {
+            transcript.push(item);
+            saveTranscriptSoon();
+            return item;
+        }
+        function saveTranscriptSoon() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveTranscript, 250);
+        }
+        function saveTranscript() {
+            if (!currentUser.username) return;
+            const write = () => sessionStorage.setItem(TRANSCRIPT_KEY,
+                JSON.stringify({ user: currentUser.username, sid: sessionId, items: transcript }));
+            try { write(); return; } catch (e) { /* over the browser's quota: shed tables below */ }
+            // Too big: drop the oldest answers' tables first; their text stays.
+            for (const item of transcript) {
+                if (!item.rows) continue;
+                item.rows = null;
+                item.trimmed = true;
+                try { write(); return; } catch (e) { /* still too big */ }
+            }
+            try { sessionStorage.removeItem(TRANSCRIPT_KEY); } catch (e) { /* ignore */ }
+        }
+        function clearTranscript() {
+            clearTimeout(saveTimer);
+            transcript = [];
+            try { sessionStorage.removeItem(TRANSCRIPT_KEY); } catch (e) { /* ignore */ }
+        }
+        // Redraws the saved conversation, without the entrance animations.
+        function restoreTranscript() {
+            let saved = null;
+            try { saved = JSON.parse(sessionStorage.getItem(TRANSCRIPT_KEY) || 'null'); } catch (e) { /* ignore */ }
+            if (!saved || saved.user !== currentUser.username || saved.sid !== sessionId
+                || !Array.isArray(saved.items) || !saved.items.length || transcript.length) return;
+            transcript = saved.items;
+            chatBox.classList.add('restoring');
+            transcript.forEach((item, k) => {
+                if (item.kind === 'user') {
+                    // Typed questions come back for ↑; chip and drill labels do not.
+                    const typed = new DOMParser().parseFromString(item.text, 'text/html').body.textContent;
+                    if (!/^(↪|📅|🔍)/u.test(typed)) sentQuestions.push(typed);
+                    appendMessage(item.text, true, null, null, null, null, false, { restoring: true, entry: item });
+                } else if (item.kind === 'ai') {
+                    const text = item.trimmed
+                        ? `${item.text}<div class="mt-2 text-xs txt-dim">This answer's table was too large to keep after leaving the page. Ask again to see it.</div>`
+                        : item.text;
+                    appendMessage(text, false, item.mode, null, item.rows, item.model, false,
+                        { restoring: true, entry: item, chart: item.chart, resultId: item.resultId, question: item.question,
+                          dataAsOf: item.dataAsOf, capped: item.capped });
+                } else if (item.kind === 'clarify') {
+                    appendClarification(item.clarify, item.model, { active: k === transcript.length - 1 });
+                }
+            });
+            const lastModel = [...transcript].reverse().find((item) => item.model);
+            if (lastModel) updateHeaderModel(lastModel.model);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            requestAnimationFrame(() => { chatBox.classList.remove('restoring'); chatBox.scrollTop = chatBox.scrollHeight; });
+        }
+
+        // ── THEME, WELCOME, BUSY STATE, JUMP TO LATEST ────────────────────
+        AIATheme.bindButton(document.getElementById('theme-btn'));
+
+        // Starter questions shown on an empty chat; one click asks it.
+        const SUGGESTIONS = [
+            ['📊', 'Open the city performance dashboard'],
+            ['📈', 'Disbursal count and amount this month'],
+            ['🏦', 'Lender wise disbursal count and amount monthly for this year'],
+            ['🏙️', 'City wise QEC status this month'],
+            ['🚦', 'Lender wise RAG split of QEC last month'],
+            ['🏥', 'Top 10 hospitals by disbursal amount this month'],
+        ];
+        function renderWelcome() {
+            chatBox.innerHTML = `
+                <div class="anim-in relative overflow-hidden rounded-3xl border bd surface px-5 sm:px-8 py-7 sm:py-9" style="box-shadow: var(--shadow-md);">
+                    <div class="welcome-orb absolute -top-16 -right-10 h-48 w-48 rounded-full pointer-events-none"></div>
+                    <div class="relative">
+                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl accent-bg text-white text-lg mb-4" style="box-shadow: 0 8px 20px -8px rgba(109,92,240,.7);">◆</div>
+                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight txt">Hi there 👋</h2>
+                        <p class="mt-1 text-sm txt-dim max-w-lg" data-w="chat.welcome">${AIAWords.w('chat.welcome')}</p>
+                        <div class="mt-5 grid gap-2 sm:grid-cols-2">
+                            ${SUGGESTIONS.map(([ico, q], k) => `
+                                <button type="button" data-suggest="${Viz.esc(q)}" style="animation-delay:${80 + k * 45}ms"
+                                    class="suggest press anim-in text-left text-sm rounded-xl px-3.5 py-2.5 flex items-start gap-2.5">
+                                    <span class="ico">${ico}</span><span>${Viz.esc(q)}</span></button>`).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            chatBox.querySelectorAll('[data-suggest]').forEach((b) => b.addEventListener('click', () => sendMessage(b.getAttribute('data-suggest'))));
+        }
+        renderWelcome();
+
+        // While a question runs the Send button shows a spinner and the input waits.
+        const sendBtn = document.getElementById('send-btn');
+        let busy = false;
+        function setBusy(on) {
+            busy = on;
+            sendBtn.disabled = on;
+            sendBtn.innerHTML = on ? '<span class="spin-sm"></span>' : 'Send';
+            if (!on) userInput.focus();
+        }
+
+        // "↓" appears when the user has scrolled up away from the newest message.
+        const jumpBtn = document.getElementById('jump-latest');
+        const updateJump = () => {
+            const distance = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
+            jumpBtn.classList.toggle('show', distance > 320);
+        };
+        chatBox.addEventListener('scroll', updateJump, { passive: true });
+        new ResizeObserver(updateJump).observe(chatBox);
+        jumpBtn.addEventListener('click', () => scrollToBottom(true));
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendMessage(userInput.value);
+        });
+
+        // ── INPUT: grows with the text, Enter sends, ↑/↓ step through earlier questions ──
+        function fitInput() {
+            userInput.style.height = 'auto';
+            const h = Math.min(userInput.scrollHeight + 2, 168);
+            userInput.style.height = h + 'px';
+            userInput.style.overflowY = userInput.scrollHeight + 2 > 168 ? 'auto' : 'hidden';
+        }
+        function recall(k) {
+            historyPos = k;
+            userInput.value = k === null ? '' : sentQuestions[k];
+            fitInput();
+            const end = userInput.value.length;
+            userInput.setSelectionRange(end, end);
+        }
+        userInput.addEventListener('input', () => { historyPos = null; fitInput(); });
+        // ↑/↓ only take over on an empty box or while already stepping, and only
+        // from the first/last line, so moving the caret in a long question still works.
+        const onFirstLine = () => !userInput.value.slice(0, userInput.selectionStart).includes('\n');
+        const onLastLine = () => !userInput.value.slice(userInput.selectionEnd).includes('\n');
+        userInput.addEventListener('keydown', (e) => {
+            if (e.isComposing) return;
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage(userInput.value);
+            } else if (e.key === 'ArrowUp' && sentQuestions.length && onFirstLine()
+                       && (userInput.value === '' || historyPos !== null)) {
+                e.preventDefault();
+                recall(historyPos === null ? sentQuestions.length - 1 : Math.max(0, historyPos - 1));
+            } else if (e.key === 'ArrowDown' && historyPos !== null && onLastLine()) {
+                e.preventDefault();
+                recall(historyPos + 1 < sentQuestions.length ? historyPos + 1 : null);
+            }
+        });
+        fitInput();
+
+        // ── PHONE ⋯ MENU: theme and sign-out ──
+        const moreBtn = document.getElementById('more-btn');
+        const moreMenu = document.getElementById('more-menu');
+        const themeNames = { light: '☀️  Theme: Light', dark: '🌙  Theme: Dark', system: '🖥️  Theme: System' };
+        const drawMoreTheme = () => { document.getElementById('more-theme').textContent = themeNames[AIATheme.pref()]; };
+        function toggleMore(open) {
+            moreMenu.classList.toggle('hidden', !open);
+            moreBtn.setAttribute('aria-expanded', String(open));
+            if (open) document.getElementById('more-user').textContent = userChip.textContent ? `Signed in as ${userChip.textContent}` : '';
+        }
+        moreBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMore(moreMenu.classList.contains('hidden')); });
+        document.addEventListener('click', (e) => { if (!moreMenu.contains(e.target)) toggleMore(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMore(false); });
+        document.getElementById('more-theme').addEventListener('click', () => AIATheme.cycle());
+        document.getElementById('more-signout').addEventListener('click', () => { toggleMore(false); userChip.click(); });
+        window.addEventListener('aia-theme', drawMoreTheme);
+        drawMoreTheme();
+    </script>
+</body>
+</html>

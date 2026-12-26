@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · AI Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <script nonce="{{ csp_nonce }}">
+{% include "viz/theme.js" %}
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+{% include "viz/theme.css" %}
+        .brand-logo { height: 30px; width: auto; display: block; }
+        .brand-sep { width: 1px; height: 22px; background: var(--border); }
+        @media (max-width: 480px) { .brand-logo { height: 26px; } }
+        body { background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        .surface { background: var(--surface); }
+        .bd { border-color: var(--border); }
+        .txt-dim { color: var(--text-dim); }
+        .txt-faint { color: var(--text-faint); }
+        .accent-tx { color: var(--accent); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); }
+        .field { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: .45rem .65rem; font-size: 13px; width: 100%; outline: none; }
+        .field:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px rgba(109,92,240,.15); }
+        select.field { appearance: auto; cursor: pointer; }
+        .btn { font-size: 12px; font-weight: 600; padding: .45rem .8rem; border-radius: 9px; border: 1px solid var(--border); color: var(--text-dim); background: var(--surface); white-space: nowrap; transition: border-color .15s, color .15s, background-color .15s; }
+        .btn:hover:not(:disabled) { border-color: var(--accent-line); color: var(--accent); }
+        .btn:disabled { opacity: .45; cursor: not-allowed; }
+        .btn-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-d); color: var(--on-accent); }
+        .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); white-space: nowrap; }
+        .pill.on { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); }
+        .pill.off { background: var(--surface-2); }
+        .pill.some { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+        .pill.changed { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-text); }
+        .pill.bad { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+        .note { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); border-radius: 12px; }
+        .msg-ok { color: var(--ok-text); }
+        .msg-err { color: var(--danger); }
+        .chk { display: inline-flex; align-items: center; gap: .35rem; font-size: 12px; padding: .3rem .55rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; user-select: none; }
+        .chk:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+        .chk input { accent-color: var(--accent-strong); }
+        /* gtable, never 'grid': that is Tailwind's display: grid, which breaks a table. */
+        table.gtable td, table.gtable th { padding: .5rem .6rem; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; text-align: left; vertical-align: middle; }
+        table.gtable th { color: var(--text-dim); font-weight: 600; font-size: 12px; }
+        table.gtable th.sortable { cursor: pointer; user-select: none; }
+        table.gtable th.sortable:hover { color: var(--accent); }
+        table.gtable th .sort-ind { margin-left: 4px; font-size: 10px; color: var(--accent); }
+        code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+        .bar { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 70px; }
+        .bar > i { display: block; height: 100%; background: var(--accent-strong); }
+        .bar.full > i { background: var(--danger); }
+        /* Chat pipeline and questions */
+        .pipe { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; counter-reset: step; }
+        .pipe .step { position: relative; border: 1px solid var(--border); border-radius: 12px; padding: .7rem .8rem .7rem 2.3rem; background: var(--surface); }
+        .pipe .step::before { counter-increment: step; content: counter(step); position: absolute; left: .7rem; top: .7rem; width: 1.2rem; height: 1.2rem;
+                              border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+        .pipe .step.ai { border-color: var(--accent-line); background: var(--accent-softer); }
+        .pipe .t { font-size: 13px; font-weight: 600; }
+        .pipe .w { font-size: 11.5px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
+        .pipe .n { font-size: 12px; margin-top: 6px; color: var(--text); }
+        tr.q-row { cursor: pointer; }
+        tr.q-row:hover td { background: var(--surface-2); }
+        tr.q-detail td { background: var(--surface-2); }
+        /* The detail (long SQL) must not widen the table: width 0 + min-width 100% keeps it to the row. */
+        tr.q-detail .qd { width: 0; min-width: 100%; }
+        tr.q-detail .qd .chip-code { display: inline-block; margin: 1px 0; }
+        .path { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+        .path.noai { color: var(--ok-text); border-color: var(--ok-line); background: var(--ok-bg); }
+        .path.ai { color: var(--accent); border-color: var(--accent-line); background: var(--accent-softer); }
+        .path.bad { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+        /* Business logic & queries */
+        details.logic { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+        details.logic > summary { cursor: pointer; padding: .7rem .9rem; list-style: none; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+        details.logic > summary::-webkit-details-marker { display: none; }
+        details.logic > summary::before { content: '▸'; color: var(--text-dim); }
+        details.logic[open] > summary::before { content: '▾'; }
+        details.logic .body { padding: 0 .9rem .9rem 1.9rem; }
+        details.item { border-top: 1px solid var(--border-soft); }
+        details.item > summary { cursor: pointer; padding: .45rem 0; font-size: 13px; list-style: none; }
+        details.item > summary::-webkit-details-marker { display: none; }
+        details.item > summary::before { content: '› '; color: var(--text-dim); }
+        pre.code { max-height: 380px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5;
+                   background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .8rem; white-space: pre; color: var(--text); }
+        pre.code.wrap { white-space: pre-wrap; }
+        .chip-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; padding: 2px 7px; border-radius: 6px;
+                     background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+{% include "viz/chat_widget.css" %}
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="glass border-b bd sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2 font-semibold text-sm sm:text-base tracking-tight min-w-0">
+                <img src="/brand/acme-logo.svg" alt="Acme Lending (sample brand)" class="brand-logo shrink-0">
+                <span class="brand-sep hidden sm:block shrink-0"></span>
+                <span class="truncate hidden sm:inline">AI&nbsp;Assistant</span>
+                <span class="hidden sm:inline txt-dim font-normal">/ Admin</span>
+            </a>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="/" id="chat-link" class="press text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300">💬<span class="hidden sm:inline"> Chat</span></a>
+                <a href="/dashboard" class="press text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300"><span data-w="nav.pinboards">▦<span class="hidden sm:inline"> Dashboards</span></span></a>
+                <button id="theme-btn" type="button" class="press theme-btn text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-violet-300 whitespace-nowrap"></button>
+                <button id="user-chip" type="button" title="Sign out"
+                        class="hidden max-w-[110px] sm:max-w-none truncate text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium hover:border-rose-300 hover:text-rose-600 transition"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-5 pb-16">
+        <div id="state" class="card p-6 text-sm txt-dim">Loading…</div>
+
+        <div id="portal" class="hidden">
+            <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+                <div>
+                    <h1 class="text-xl font-semibold tracking-tight">Admin portal</h1>
+                    <p class="text-sm txt-dim mt-0.5">Models, question limits, the topic guardrail and feature flags. Changes apply within 30 seconds, with no redeploy.</p>
+                </div>
+                <nav class="flex flex-wrap gap-1 text-[12px] font-medium">
+                    <a href="#models" class="px-2.5 py-1 rounded-lg txt-dim">Models</a>
+                    <a href="#seats" class="px-2.5 py-1 rounded-lg txt-dim">Seats &amp; limits</a>
+                    <a href="#regions" class="px-2.5 py-1 rounded-lg txt-dim">Regions</a>
+                    <a href="#guardrail" class="px-2.5 py-1 rounded-lg txt-dim">Guardrail</a>
+                    <a href="#reuse" class="px-2.5 py-1 rounded-lg txt-dim">Saved answers</a>
+                    <a href="#chat" class="px-2.5 py-1 rounded-lg txt-dim">Chat &amp; questions</a>
+                    <a href="#logic" class="px-2.5 py-1 rounded-lg txt-dim">Business logic</a>
+                    <a href="#flags" class="px-2.5 py-1 rounded-lg txt-dim">Feature flags</a>
+                    <a href="#env" class="px-2.5 py-1 rounded-lg txt-dim">Environment</a>
+                    <a href="#audit" class="px-2.5 py-1 rounded-lg txt-dim">Changes</a>
+                </nav>
+            </div>
+
+            <div id="memory-note" class="note hidden px-4 py-3 text-[13px] mb-4">
+                <b>Not saved to the database.</b> This server has no database connection, so changes here last only until it restarts.
+            </div>
+            <div id="claude-note" class="note hidden px-4 py-3 text-[13px] mb-4">
+                Claude is switched on for the complex tier (<code>USE_CLAUDE</code>), so the complex-tier model below is not used until it is switched off in the environment.
+            </div>
+
+            <section id="models" class="card p-5 mb-4">
+                <h2 class="font-semibold">Models</h2>
+                <p class="text-[13px] txt-dim mt-0.5 mb-1">Pick from every text model your OpenAI key can use. <b>Test</b> sends one tiny request (a fraction of a cent). Changing a model starts a cold prompt cache for that tier.</p>
+                <p id="models-note" class="text-[12px] txt-faint mb-4"></p>
+                <div id="models-rows" class="space-y-4"></div>
+            </section>
+
+            <section id="seats" class="card p-5 mb-4">
+                <h2 class="font-semibold">Seats &amp; question limits</h2>
+                <p class="text-[13px] txt-dim mt-0.5 mb-4">A seat is one login. Counts are kept in memory: they reset at midnight and when the app restarts. Off-topic questions blocked by the guardrail count too.</p>
+                <div id="limits-rows" class="space-y-4 mb-5"></div>
+                <div class="flex items-baseline justify-between gap-2 mb-1">
+                    <div class="text-[13px] font-semibold">Per seat</div>
+                    <div id="usage-total" class="text-[12px] txt-dim"></div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="gtable w-full">
+                        <thead><tr><th>Seat</th><th>Role</th><th>Used today</th><th style="width: 230px">Daily limit</th><th></th></tr></thead>
+                        <tbody id="seat-rows"></tbody>
+                    </table>
+                </div>
+                <p class="text-[12px] txt-faint mt-2">Leave a limit empty to use the default per login above. <b>0</b> blocks the seat.</p>
+            </section>
+
+            <section id="guardrail" class="card p-5 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-semibold">Topic guardrail</h2>
+                    <div class="text-[12px] txt-dim">Applies to: <span id="guard-rollout"></span> <a href="#flags" class="accent-tx font-semibold ml-1">change</a></div>
+                </div>
+                <p class="text-[13px] txt-dim mt-0.5 mb-4">Stops people using the assistant for personal work. Questions with business words (disbursal, QEC, hospital, lender, target…) pass at once; personal tasks (emails, CVs, translation, coding, recipes…) and anything unclear are judged by a small model before the agent runs. Switch it on for everyone with the <code>TOPIC_GUARDRAIL</code> flag.</p>
+                <div id="guard-rows" class="space-y-4 mb-5"></div>
+                <div class="text-[13px] font-semibold mb-1">Recent off-topic questions</div>
+                <div class="overflow-x-auto">
+                    <table class="gtable w-full">
+                        <thead><tr><th>When</th><th>Seat</th><th>Question</th><th>Judged as</th><th></th></tr></thead>
+                        <tbody id="blocked-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="reuse" class="card p-5 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-semibold">Saved answers</h2>
+                    <div class="text-[12px] txt-dim">Applies to: <span id="reuse-rollout"></span> <a href="#flags" class="accent-tx font-semibold ml-1">change</a></div>
+                </div>
+                <p class="text-[13px] txt-dim mt-0.5 mb-3">When a question is asked again in a new chat, its saved query runs again on today's data instead of asking the AI: no OpenAI cost and a faster answer. Follow-up questions always go to the AI. Editing a knowledge card or the prompt retires every saved query. Switch it on for everyone with the <code>ANSWER_REUSE</code> flag.</p>
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] mb-4">
+                    <div><span class="txt-dim">Saved queries</span> <b id="reuse-saved">—</b></div>
+                    <div><span class="txt-dim">Reused today</span> <b id="reuse-today">—</b></div>
+                    <div><span class="txt-dim">Reused in all</span> <b id="reuse-total">—</b></div>
+                    <button type="button" class="btn" id="reuse-forget">Forget all saved queries</button>
+                    <span class="text-[12px]" id="reuse-msg"></span>
+                </div>
+                <div id="reuse-rows" class="space-y-4"></div>
+            </section>
+
+            <section id="chat" class="card p-5 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-semibold">Chat: how answers are built</h2>
+                    <div class="flex flex-wrap items-center gap-2 text-[12px]">
+                        <label class="txt-dim">From <input type="date" id="q-from" class="field" style="width:auto;display:inline-block"></label>
+                        <label class="txt-dim">To <input type="date" id="q-to" class="field" style="width:auto;display:inline-block"></label>
+                        <select id="q-user" class="field" style="width:auto"><option value="">All users</option></select>
+                        <select id="q-path" class="field" style="width:auto"><option value="">Every path</option></select>
+                        <input type="search" id="q-text" class="field" style="width:200px" placeholder="Search questions" autocomplete="off">
+                        <button type="button" class="btn" id="q-apply">Apply</button>
+                        <button type="button" class="btn btn-primary" id="q-csv" title="Every question asked in these dates, with how each was answered">⤓ Download CSV</button>
+                    </div>
+                </div>
+                <p class="text-[13px] txt-dim mt-1 mb-3">Each question goes down these steps in order; the first step that can answer it does. Only the last one uses OpenAI. Numbers are for the dates picked.</p>
+                <div id="pipe" class="pipe mb-5"></div>
+                <div class="flex items-center justify-between mb-1">
+                    <div class="text-[13px] font-semibold">Questions asked <span class="txt-dim font-normal" id="q-count"></span></div>
+                    <div class="text-[12px] txt-dim">Click a row for its SQL, cards, tables and tokens. The CSV also has questions from before tracing started.</div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="gtable w-full">
+                        <thead><tr><th>When (IST)</th><th>User</th><th>Answered by</th><th>Time</th><th>Rows</th><th>Question</th></tr></thead>
+                        <tbody id="q-rows"><tr><td colspan="6" class="txt-dim">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="regions" class="card p-5 mb-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 class="font-semibold">Regions <span id="reg-status"></span></h2>
+                    <div class="flex gap-2">
+                        <button type="button" class="btn" id="reg-add">+ Add region</button>
+                        <button type="button" class="btn" id="reg-reset" hidden>Back to default</button>
+                        <button type="button" class="btn btn-primary" id="reg-save">Save regions</button>
+                    </div>
+                </div>
+                <p class="text-[13px] txt-dim mt-0.5 mb-3">Which hospital cities each region (regional head) covers. Region is the <b>hospital's</b> city, never the borrower's.
+                    Chat's region-wise answers follow it from the next question; the dashboards' Region level when next opened.
+                    <b>Excluded</b> cities are left out of region-wise answers; cities in no region show as <b>Other</b>.</p>
+                <div id="reg-names" class="flex flex-wrap gap-2 mb-3"></div>
+                <div class="overflow-x-auto">
+                    <table class="gtable w-full">
+                        <thead><tr><th>City</th><th>Active hospitals</th><th style="width: 240px">Region</th></tr></thead>
+                        <tbody id="reg-rows"><tr><td colspan="3" class="txt-dim">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="text-[12px] mt-2 min-h-[1em]" id="reg-msg"></div>
+                <details class="mt-2"><summary class="text-[12px] txt-dim cursor-pointer">The rule chat follows (written from this list)</summary>
+                    <pre class="code wrap mt-2" id="reg-rule"></pre></details>
+            </section>
+
+            <section id="logic" class="card p-5 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-semibold">Business logic &amp; queries</h2>
+                    <input type="search" id="logic-q" class="field" style="max-width: 340px" autocomplete="off"
+                           placeholder="Search the logic: approved_limit, IDO, QEC…">
+                </div>
+                <p class="text-[13px] txt-dim mt-1 mb-4">Where every query and definition is stored, what it says now, and how to change it, so a change in business logic can be made in every place that holds it. Read-only here: the code changes through the repo (and a deploy); settings and flags change in the sections above.</p>
+                <div id="logic-rows" class="space-y-2"><div class="text-[13px] txt-dim">Loading…</div></div>
+            </section>
+
+            <section id="flags" class="card p-5 mb-4">
+                <h2 class="font-semibold">Feature flags</h2>
+                <p class="text-[13px] txt-dim mt-0.5 mb-4">Who sees each feature. <b>Everyone</b> releases it; no box ticked switches it off. New features start as TESTER only.</p>
+                <div id="flags-rows" class="divide-y" style="border-color: var(--border-soft)"></div>
+            </section>
+
+            <section id="env" class="card p-5 mb-4">
+                <h2 class="font-semibold">Environment</h2>
+                <p class="text-[13px] txt-dim mt-0.5 mb-4">Set in the hosting environment (Render), not here. Secrets are shown only as set or missing.</p>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wide font-semibold txt-faint mb-2">Settings</div>
+                        <div id="env-rows" class="space-y-1.5 text-[13px]"></div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wide font-semibold txt-faint mb-2">Secrets</div>
+                        <div id="secret-rows" class="space-y-1.5 text-[13px]"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="audit" class="card p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Recent changes</h2>
+                    <button id="audit-refresh" type="button" class="btn">Refresh</button>
+                </div>
+                <div class="overflow-x-auto mt-3">
+                    <table class="gtable w-full">
+                        <thead><tr><th>When</th><th>Who</th><th>What</th><th>From</th><th>To</th></tr></thead>
+                        <tbody id="audit-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+{% include "viz/chat_widget.html" %}
+    <script nonce="{{ csp_nonce }}">
+{% include "viz/auth.js" %}
+{% include "viz/words.js" %}
+    </script>
+    <script nonce="{{ csp_nonce }}">
+{% raw %}
+    (function () {
+        'use strict';
+        const $ = (id) => document.getElementById(id);
+        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const when = (t) => t ? new Date(t * 1000).toLocaleString(undefined,
+            { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        const show = (v) => (v === null || v === undefined) ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+        let data = null;
+        let models = { suggested: [], all: [], fetched: false, error: null };
+
+        AIATheme.bindButton($('theme-btn'));
+        AIAAuth.onSignedOut = () => { location.href = '/'; };
+
+        // ── sortable tables ─────────────────────────────────────────────
+        // Click a heading to sort its table (numbers high to low and text A → Z
+        // first, again to reverse), as on the dashboards. A cell's data-v, or
+        // its box's value, is what it sorts by. The sort is kept when the
+        // table is drawn again (a save, a refresh); an open trace closes.
+        const sortValue = (td) => {
+            if (!td) return '';
+            if (td.dataset.v !== undefined) return td.dataset.v;
+            const box = td.querySelector('input, select');
+            return box ? box.value : td.textContent.trim();
+        };
+        const asNumber = (v) => { const t = String(v).replace(/[,₹%\s]|ms$|s$/g, ''); return t !== '' && !isNaN(Number(t)) ? Number(t) : null; };
+        function applySort(table) {
+            const st = table._sort, body = table.tBodies[0];
+            if (!st || !body) return;
+            body.querySelectorAll('tr.q-detail').forEach((x) => x.remove());
+            const rows = [...body.rows].filter((r) => r.cells.length > st.col && !r.cells[0].hasAttribute('colspan'));
+            if (rows.length < 2) return;
+            const vals = new Map(rows.map((r) => [r, sortValue(r.cells[st.col])]));
+            const numeric = [...vals.values()].every((v) => v === '' || v === '—' || asNumber(v) !== null);
+            rows.sort((a, b) => {
+                const x = vals.get(a), y = vals.get(b);
+                const bx = x === '' || x === '—', by = y === '' || y === '—';
+                if (bx || by) return bx === by ? 0 : bx ? 1 : -1;            // blanks last
+                return (numeric ? asNumber(x) - asNumber(y) : String(x).localeCompare(String(y), undefined, { numeric: true })) * st.dir;
+            });
+            table._busy = true;
+            rows.forEach((r) => body.appendChild(r));
+            setTimeout(() => { table._busy = false; }, 0);
+            table.querySelectorAll('thead th').forEach((th, i) => {
+                const ind = th.querySelector('.sort-ind');
+                if (ind) ind.remove();
+                if (i === st.col) th.insertAdjacentHTML('beforeend', `<span class="sort-ind">${st.dir === 1 ? '▲' : '▼'}</span>`);
+            });
+        }
+        document.querySelectorAll('table.gtable').forEach((table) => {
+            table.querySelectorAll('thead th').forEach((th, col) => {
+                if (!th.textContent.trim()) return;                        // the buttons column
+                th.classList.add('sortable');
+                th.title = 'Click to sort';
+                th.addEventListener('click', () => {
+                    const body = table.tBodies[0];
+                    const sample = body ? [...body.rows].map((r) => sortValue(r.cells[col])).filter((v) => v !== '' && v !== '—') : [];
+                    const numeric = sample.length && sample.every((v) => asNumber(v) !== null);
+                    const st = table._sort;
+                    table._sort = { col, dir: st && st.col === col ? -st.dir : numeric ? -1 : 1 };
+                    applySort(table);
+                });
+            });
+            if (table.tBodies[0] && window.MutationObserver) {
+                // Redrawn rows are sorted again; opening or closing a trace (a q-detail row) is not a redraw.
+                const isDetail = (n) => n.nodeType === 1 && n.classList.contains('q-detail');
+                new MutationObserver((list) => {
+                    if (table._busy || !table._sort) return;
+                    if (list.every((m) => [...m.addedNodes, ...m.removedNodes].every(isDetail))) return;
+                    applySort(table);
+                }).observe(table.tBodies[0], { childList: true });
+            }
+        });
+        $('user-chip').addEventListener('click', () => {
+            if (!confirm('Sign out of AI Assistant?')) return;
+            AIAAuth.clear();
+            location.href = '/';
+        });
+
+        function setState(html) {
+            $('portal').classList.add('hidden');
+            $('state').classList.remove('hidden');
+            $('state').innerHTML = html;
+        }
+        function flash(sel, text) {
+            const el = document.querySelector(sel);
+            if (el) { el.classList.remove('msg-err'); el.classList.add('msg-ok'); el.textContent = text; }
+        }
+
+        // ── settings rows (models, limits, guardrail) ──────────────────────
+        function modelSelect(id, value) {
+            const opt = (m) => `<option value="${esc(m)}" ${m === value ? 'selected' : ''}>${esc(m)}</option>`;
+            const known = models.suggested.includes(value) || models.all.includes(value);
+            return `<select id="${id}" class="field">
+                ${known ? '' : `<option value="${esc(value)}" selected>${esc(value)} (in use)</option>`}
+                <optgroup label="Suggested">${models.suggested.map(opt).join('')}</optgroup>
+                ${models.all.length ? `<optgroup label="All models (${models.all.length})">${models.all.map(opt).join('')}</optgroup>` : ''}
+            </select>`;
+        }
+        function settingRow(s) {
+            const id = 'set-' + s.key.replace(/[^a-z0-9]/gi, '-');
+            let input;
+            if (s.kind === 'int') {
+                input = `<input id="${id}" class="field" type="number" step="1" value="${esc(s.value)}"
+                          ${s.minimum != null ? `min="${s.minimum}"` : ''} ${s.maximum != null ? `max="${s.maximum}"` : ''}>`;
+            } else if (s.kind === 'model') {
+                input = modelSelect(id, s.value);
+            } else if (s.kind === 'choice') {
+                input = `<select id="${id}" class="field">${(s.choices || []).map((c) =>
+                    `<option value="${esc(c)}" ${c === s.value ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+            } else {
+                input = `<input id="${id}" class="field" type="text" value="${esc(s.value)}">`;
+            }
+            const status = s.overridden
+                ? `<span class="pill changed" title="Changed by ${esc(s.updated_by)} ${esc(when(s.updated_at))}">changed</span>`
+                : `<span class="pill">default</span>`;
+            return `
+            <div class="grid sm:grid-cols-[230px_1fr] gap-x-5 gap-y-1.5" data-key="${esc(s.key)}">
+                <div>
+                    <div class="text-[13px] font-semibold flex items-center gap-2">${esc(s.label)} ${status}</div>
+                    <div class="text-[12px] txt-dim mt-0.5">${esc(s.help)}</div>
+                </div>
+                <div>
+                    <div class="flex gap-2">
+                        ${input}
+                        ${s.kind === 'model' ? '<button type="button" class="btn" data-act="test">Test</button>' : ''}
+                        <button type="button" class="btn btn-primary" data-act="save">Save</button>
+                        ${s.overridden ? '<button type="button" class="btn" data-act="reset" title="Back to the default">Reset</button>' : ''}
+                    </div>
+                    <div class="text-[11.5px] txt-faint mt-1">Default <code>${esc(s.default)}</code>${s.overridden ? ` · changed by ${esc(s.updated_by)} ${esc(when(s.updated_at))}` : ''} · applies to the ${esc(s.applies)}</div>
+                    <div class="text-[12px] mt-1 min-h-[1em]" data-msg></div>
+                </div>
+            </div>`;
+        }
+        function renderSettings() {
+            const by = (g) => data.settings.filter((s) => s.group === g);
+            $('models-rows').innerHTML = by('Models').map(settingRow).join('');
+            $('limits-rows').innerHTML = by('Limits').map(settingRow).join('');
+            $('guard-rows').innerHTML = by('Guardrail').map(settingRow).join('');
+            $('reuse-rows').innerHTML = by('Saved answers').map(settingRow).join('');
+            $('models-note').textContent = models.error
+                ? models.error + ' Showing the suggested models only.'
+                : (models.fetched ? `${models.suggested.length + models.all.length} text models available to this API key.` : 'Loading the model list…');
+        }
+        async function onSettingClick(e) {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            const row = btn.closest('[data-key]');
+            const key = row.dataset.key;
+            const input = row.querySelector('input, select');
+            const msg = row.querySelector('[data-msg]');
+            const say = (text, ok) => { msg.className = 'text-[12px] mt-1 min-h-[1em] ' + (ok ? 'msg-ok' : 'msg-err'); msg.textContent = text; };
+            const buttons = row.querySelectorAll('button');
+            buttons.forEach((b) => { b.disabled = true; });
+            try {
+                if (btn.dataset.act === 'test') {
+                    say('Asking the model…', true);
+                    const r = await AIAAuth.api('/api/admin/models/test', { method: 'POST', body: { model: input.value } });
+                    if (r.ok) say(`✓ ${r.model} answered “${r.reply}” in ${r.seconds}s (${r.input_tokens ?? '?'} in / ${r.output_tokens ?? '?'} out tokens).`, true);
+                    else say('✗ ' + r.error, false);
+                    return;
+                }
+                if (btn.dataset.act === 'save') {
+                    say('Saving…', true);
+                    await AIAAuth.api('/api/admin/settings/' + encodeURIComponent(key), { method: 'PUT', body: { value: input.value } });
+                } else {
+                    if (!confirm('Go back to the default value?')) return;
+                    await AIAAuth.api('/api/admin/settings/' + encodeURIComponent(key), { method: 'DELETE' });
+                }
+                await load();
+                flash(`[data-key="${CSS.escape(key)}"] [data-msg]`, '✓ Saved. Applies within 30 seconds.');
+                loadAudit();
+            } catch (err) {
+                say('✗ ' + err.message, false);
+            } finally {
+                buttons.forEach((b) => { b.disabled = false; });
+            }
+        }
+        ['models-rows', 'limits-rows', 'guard-rows', 'reuse-rows'].forEach((id) => $(id).addEventListener('click', onSettingClick));
+
+        // ── saved answers ──────────────────────────────────────────────────
+        function renderReuse() {
+            const r = data.reuse || {};
+            const show = (v) => (v === null || v === undefined ? '—' : String(v));
+            $('reuse-saved').textContent = show(r.saved);
+            $('reuse-today').textContent = show(r.reused_today);
+            $('reuse-total').textContent = show(r.reused_total);
+            $('reuse-rollout').innerHTML = rolloutPill(r.rollout);
+        }
+        $('reuse-forget').addEventListener('click', async () => {
+            if (!confirm('Forget every saved query? The next time each question is asked, the AI answers it again.')) return;
+            const btn = $('reuse-forget'); btn.disabled = true;
+            try {
+                const r = await AIAAuth.api('/api/admin/reuse', { method: 'DELETE' });
+                await load();
+                $('reuse-msg').className = 'text-[12px] msg-ok';
+                $('reuse-msg').textContent = `✓ Forgot ${r.forgotten} saved ${r.forgotten === 1 ? 'query' : 'queries'}.`;
+                loadAudit();
+            } catch (err) {
+                $('reuse-msg').className = 'text-[12px] msg-err';
+                $('reuse-msg').textContent = '✗ ' + err.message;
+            } finally { btn.disabled = false; }
+        });
+
+        // ── seats ──────────────────────────────────────────────────────────
+        function renderSeats() {
+            const deflt = (data.settings.find((s) => s.key === 'limits.per_login_daily_questions') || {}).value;
+            $('usage-total').textContent = `Today (${data.usage_today.date}): ${data.usage_today.total} question(s) in total`;
+            $('seat-rows').innerHTML = data.seats.map((s) => {
+                const cap = s.effective;
+                const pct = cap ? Math.min(100, Math.round(100 * s.used_today / cap)) : (s.limit === 0 ? 100 : 0);
+                const full = (cap && s.used_today >= cap) || s.limit === 0;
+                const capText = s.limit === 0 ? 'blocked' : (cap ? `${s.used_today} / ${cap}` : `${s.used_today} (no limit)`);
+                return `<tr data-seat="${esc(s.username)}">
+                    <td><b>${esc(s.username)}</b></td>
+                    <td><span class="pill">${esc(s.role)}</span></td>
+                    <td data-v="${esc(s.used_today)}"><div class="flex items-center gap-2"><div class="bar ${full ? 'full' : ''}"><i style="width:${pct}%"></i></div><span class="txt-dim whitespace-nowrap">${esc(capText)}</span></div></td>
+                    <td><input class="field" type="number" min="0" max="100000" step="1"
+                               value="${s.limit === null || s.limit === undefined ? '' : esc(s.limit)}"
+                               placeholder="default: ${deflt ? esc(deflt) : 'no limit'}"></td>
+                    <td class="whitespace-nowrap">
+                        <button type="button" class="btn btn-primary" data-act="save-seat">Save</button>
+                        ${s.limit === null || s.limit === undefined ? '' : '<button type="button" class="btn" data-act="clear-seat">Clear</button>'}
+                        <div class="text-[11.5px] mt-1 min-h-[1em]" data-msg></div>
+                    </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="5" class="txt-dim">No logins are configured.</td></tr>';
+        }
+        $('seat-rows').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            const row = btn.closest('[data-seat]');
+            const msg = row.querySelector('[data-msg]');
+            const raw = row.querySelector('input').value.trim();
+            const limit = btn.dataset.act === 'clear-seat' || raw === '' ? null : Number(raw);
+            if (limit !== null && (!Number.isInteger(limit) || limit < 0)) {
+                msg.className = 'text-[11.5px] mt-1 msg-err'; msg.textContent = 'Enter a whole number, 0 or more.'; return;
+            }
+            btn.disabled = true;
+            try {
+                await AIAAuth.api('/api/admin/seats/' + encodeURIComponent(row.dataset.seat), { method: 'PUT', body: { limit } });
+                await load();
+                flash(`[data-seat="${CSS.escape(row.dataset.seat)}"] [data-msg]`, '✓ Saved');
+                loadAudit();
+            } catch (err) {
+                msg.className = 'text-[11.5px] mt-1 msg-err'; msg.textContent = '✗ ' + err.message;
+                btn.disabled = false;
+            }
+        });
+
+        // ── guardrail log ──────────────────────────────────────────────────
+        function rolloutPill(rollout) {
+            const r = (rollout || '').toLowerCase();
+            if (r === 'on') return '<span class="pill on">everyone</span>';
+            if (r === 'off' || !r) return '<span class="pill off">nobody (off)</span>';
+            return `<span class="pill some">${esc(rollout)} only</span>`;
+        }
+        function renderGuardrail() {
+            $('guard-rollout').innerHTML = rolloutPill(data.guardrail.rollout);
+            const rows = data.guardrail.recent;
+            $('blocked-rows').innerHTML = rows.length ? rows.map((r) => `<tr>
+                <td class="whitespace-nowrap" data-v="${esc(r.at || 0)}">${esc(when(r.at))}</td>
+                <td>${esc(r.username)} <span class="txt-faint">${esc(r.role)}</span></td>
+                <td style="min-width: 260px">${esc(r.question)}</td>
+                <td>${esc(r.category)} <span class="txt-faint">· ${esc(r.via === 'model' ? 'model' : 'rules')}</span></td>
+                <td>${r.blocked ? '<span class="pill bad">blocked</span>' : '<span class="pill changed">logged</span>'}</td>
+            </tr>`).join('') : '<tr><td colspan="5" class="txt-dim">None since the app started.</td></tr>';
+        }
+
+        // ── feature flags ──────────────────────────────────────────────────
+        function flagRow(f) {
+            const r = (f.rollout || '').toLowerCase();
+            const everyone = r === 'on';
+            const roles = (everyone || r === 'off') ? [] : f.rollout.split(',').map((x) => x.trim().toUpperCase());
+            const boxes = data.roles.map((role) =>
+                `<label class="chk"><input type="checkbox" value="${esc(role)}" ${roles.includes(role) ? 'checked' : ''} ${everyone ? 'disabled' : ''}>${esc(role)}</label>`).join('');
+            return `
+            <div class="py-3.5 grid md:grid-cols-[1fr_auto] gap-3 items-start" data-flag="${esc(f.name)}">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2"><code class="font-semibold">${esc(f.name)}</code>${rolloutPill(f.rollout)}</div>
+                    <div class="text-[12.5px] txt-dim mt-0.5">${esc(f.description)}</div>
+                    <div class="text-[11.5px] txt-faint mt-0.5">Starts as <code>${esc(f.default)}</code></div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <label class="chk"><input type="checkbox" data-everyone ${everyone ? 'checked' : ''}>Everyone</label>
+                        ${boxes}
+                        <button type="button" class="btn btn-primary" data-act="save-flag">Save</button>
+                    </div>
+                    <div class="text-[12px] mt-1 min-h-[1em] md:text-right" data-msg></div>
+                </div>
+            </div>`;
+        }
+        function renderFlags() {
+            $('flags-rows').innerHTML = data.flags.map(flagRow).join('');
+        }
+        $('flags-rows').addEventListener('change', (e) => {
+            if (!e.target.matches('[data-everyone]')) return;
+            e.target.closest('[data-flag]').querySelectorAll('input[value]').forEach((b) => { b.disabled = e.target.checked; });
+        });
+        $('flags-rows').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-act="save-flag"]');
+            if (!btn) return;
+            const row = btn.closest('[data-flag]');
+            const msg = row.querySelector('[data-msg]');
+            const everyone = row.querySelector('[data-everyone]').checked;
+            const roles = [...row.querySelectorAll('input[value]:checked')].map((b) => b.value);
+            const rollout = everyone ? 'on' : (roles.length ? roles.join(',') : 'off');
+            btn.disabled = true;
+            try {
+                await AIAAuth.api('/api/admin/flags/' + encodeURIComponent(row.dataset.flag), { method: 'PUT', body: { rollout } });
+                await load();
+                flash(`[data-flag="${CSS.escape(row.dataset.flag)}"] [data-msg]`, '✓ Saved. Applies within 30 seconds.');
+                loadAudit();
+            } catch (err) {
+                msg.className = 'text-[12px] mt-1 md:text-right msg-err';
+                msg.textContent = '✗ ' + err.message;
+                btn.disabled = false;
+            }
+        });
+
+        // ── environment, secrets, audit ────────────────────────────────────
+        function renderEnv() {
+            $('env-rows').innerHTML = data.environment.map((e) =>
+                `<div class="flex justify-between gap-3"><span class="txt-dim">${esc(e.label)}</span><code>${esc(e.value)}</code></div>`).join('');
+            $('secret-rows').innerHTML = data.secrets.map((s) =>
+                `<div class="flex justify-between gap-3"><code>${esc(s.name)}</code>${s.set ? '<span class="pill on">set</span>' : '<span class="pill changed">missing</span>'}</div>`).join('');
+        }
+        async function loadAudit() {
+            try {
+                const r = await AIAAuth.api('/api/admin/audit');
+                $('audit-rows').innerHTML = r.changes.length
+                    ? r.changes.map((c) => `<tr><td class="whitespace-nowrap" data-v="${esc(c.changed_at || 0)}">${esc(when(c.changed_at))}</td><td>${esc(c.changed_by)}</td>
+                        <td><code>${esc(c.key)}</code></td><td><code>${esc(show(c.old_value))}</code></td>
+                        <td><code>${esc(c.new_value === null ? 'default' : show(c.new_value))}</code></td></tr>`).join('')
+                    : '<tr><td colspan="5" class="txt-dim">No changes yet.</td></tr>';
+            } catch (err) {
+                $('audit-rows').innerHTML = `<tr><td colspan="5" class="msg-err">${esc(err.message)}</td></tr>`;
+            }
+        }
+        $('audit-refresh').addEventListener('click', () => { loadAudit(); load(); });
+
+        // ── chat: how answers are built, and every question asked ──────────
+        const PATH_LABEL = { dashboard: 'Dashboard link', 'id-funnel': 'ID funnel data', instant: 'Instant answer',
+            drr: 'DRR bulletin', 'saved-answer': 'Saved answer', 'guardrail-blocked': 'Guardrail', 'not-available': 'Not available',
+            'rate-limited': 'Daily cap', refused: 'Refused', ai: 'AI', 'ai-clarification': 'AI (asked back)', error: 'Error', other: 'Other' };
+        const NO_AI = ['dashboard', 'id-funnel', 'instant', 'drr', 'saved-answer'];
+        const pathPill = (p) => `<span class="path ${NO_AI.includes(p) ? 'noai' : /^ai/.test(p) ? 'ai' : (p === 'error' || p === 'refused') ? 'bad' : ''}">${esc(PATH_LABEL[p] || p || '—')}</span>`;
+        const istDate = (d) => new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+        const secs = (ms) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+        function qParams() {
+            const p = new URLSearchParams();
+            [['from', 'q-from'], ['to', 'q-to'], ['user', 'q-user'], ['path', 'q-path'], ['q', 'q-text']].forEach(([k, id]) => {
+                const v = $(id).value.trim(); if (v) p.set(k, v);
+            });
+            return p;
+        }
+        async function loadChat() {
+            const p = qParams();
+            try {
+                const [pipe, qs] = await Promise.all([
+                    AIAAuth.api('/api/admin/chat?' + new URLSearchParams({ from: p.get('from') || '', to: p.get('to') || '' })),
+                    AIAAuth.api('/api/admin/questions?' + p.toString()),
+                ]);
+                $('pipe').innerHTML = pipe.pipeline.map((s) => `
+                    <div class="step ${s.key === 'ai' ? 'ai' : ''}">
+                        <div class="t">${esc(s.title)}</div>
+                        <div class="w">${esc(s.what)}</div>
+                        <div class="n">${s.key === 'log' ? 'Every question' : `<b>${s.n}</b> answered${s.share != null ? ` · ${s.share}%` : ''}${s.avg_ms != null ? ` · avg ${secs(s.avg_ms)}` : ''}`}
+                            ${s.logic ? ` · <a href="#logic" class="accent-tx" data-logic="${esc(s.logic)}">logic</a>` : ''}</div>
+                    </div>`).join('');
+                const rows = qs.rows;
+                $('q-count').textContent = `(${rows.length}${rows.length >= 200 ? '+, newest first' : ''})`;
+                $('q-rows').innerHTML = rows.length ? rows.map((r, i) => `
+                    <tr class="q-row" data-i="${i}">
+                        <td class="whitespace-nowrap" data-v="${esc(r.created_at || 0)}">${esc(new Date(r.created_at * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
+                        <td>${esc(r.username || '—')}</td><td>${pathPill(r.path)}</td>
+                        <td class="whitespace-nowrap" data-v="${esc(r.ms ?? '')}">${secs(r.ms)}</td><td>${r.rows ?? '—'}</td>
+                        <td>${esc(r.question)}</td>
+                    </tr>`).join('') : '<tr><td colspan="6" class="txt-dim">No questions in these dates.</td></tr>';
+                $('q-rows').dataset.rows = JSON.stringify(rows);
+            } catch (err) {
+                $('q-rows').innerHTML = `<tr><td colspan="6" class="msg-err">Could not load: ${esc(err.message)}</td></tr>`;
+            }
+        }
+        $('q-rows').addEventListener('click', (e) => {
+            const tr = e.target.closest('tr.q-row');
+            if (!tr) return;
+            const open = tr.nextElementSibling && tr.nextElementSibling.classList.contains('q-detail');
+            document.querySelectorAll('#q-rows tr.q-detail').forEach((x) => x.remove());
+            if (open) return;
+            const r = JSON.parse($('q-rows').dataset.rows || '[]')[+tr.dataset.i];
+            const tok = r.tokens_in != null ? `${r.tokens_in} in · ${r.tokens_out ?? '?'} out${r.tokens_cached != null ? ` · ${r.tokens_cached} cached` : ''}` : '—';
+            const d = document.createElement('tr');
+            d.className = 'q-detail';
+            d.innerHTML = `<td colspan="6"><div class="qd text-[12.5px] space-y-1 py-1">
+                <div><span class="txt-dim">Model:</span> ${esc(r.model || 'none (no AI)')} · <span class="txt-dim">Tokens:</span> ${esc(tok)}${r.error ? ` · <span class="msg-err">${esc(r.error)}</span>` : ''}</div>
+                ${(r.cards || []).length ? `<div><span class="txt-dim">Cards given to the AI:</span> ${r.cards.map((c) => `<span class="chip-code">${esc(c)}</span>`).join(' ')}</div>` : ''}
+                ${(r.tables || []).length ? `<div><span class="txt-dim">Tables / data:</span> ${r.tables.map((c) => `<span class="chip-code">${esc(c)}</span>`).join(' ')}</div>` : ''}
+                ${r.sql ? `<pre class="code">${esc(r.sql)}</pre>` : '<div class="txt-dim">No SQL (answered without a query).</div>'}
+            </div></td>`;
+            tr.after(d);
+        });
+        $('pipe').addEventListener('click', (e) => {
+            const a = e.target.closest('[data-logic]');
+            if (!a || !logic) return;
+            const s = logic.find((x) => x.key === a.dataset.logic);
+            if (s) { $('logic-q').value = ''; renderLogic(); }
+        });
+        $('q-apply').addEventListener('click', loadChat);
+        $('q-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadChat(); });
+        $('q-csv').addEventListener('click', async () => {
+            const b = $('q-csv'); b.disabled = true; b.textContent = 'Preparing…';
+            try {
+                const res = await fetch('/api/admin/questions.csv?' + qParams().toString(),
+                                        { headers: { Authorization: 'Bearer ' + (AIAAuth.get() || {}).token } });
+                if (!res.ok) throw new Error(`Download failed (${res.status})`);
+                const blob = await res.blob();
+                const name = (res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/);
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob); a.download = name ? name[1] : 'aia-questions.csv'; a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            } catch (err) { alert(err.message); }
+            finally { b.disabled = false; b.textContent = '⤓ Download CSV'; }
+        });
+        function initChatFilters() {
+            const today = new Date();
+            if (!$('q-from').value) $('q-from').value = istDate(new Date(today.getTime() - 6 * 864e5));
+            if (!$('q-to').value) $('q-to').value = istDate(today);
+            const users = (data.seats || []).map((s) => s.username);
+            $('q-user').innerHTML = '<option value="">All users</option>' + users.map((u) => `<option>${esc(u)}</option>`).join('');
+            $('q-path').innerHTML = '<option value="">Every path</option>' + Object.entries(PATH_LABEL).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+        }
+
+        // ── business logic & queries (read-only) ───────────────────────────
+        let logic = null;
+        function renderLogic() {
+            if (!logic) return;
+            const words = ($('logic-q').value || '').toLowerCase().split(/\s+/).filter(Boolean);
+            const hit = (...parts) => { const hay = parts.join(' ').toLowerCase(); return words.every((w) => hay.includes(w)); };
+            const html = logic.map((s) => {
+                const items = s.items.filter((i) => !words.length || hit(s.title, i.title, i.where, i.text));
+                const own = !words.length || hit(s.title, s.decides, s.stored.join(' '), s.change);
+                if (words.length && !items.length && !own) return '';
+                const itemHtml = items.map((i) => `
+                    <details class="item">
+                        <summary><b>${esc(i.title)}</b> <span class="txt-dim">· ${esc(i.where)}</span></summary>
+                        <div class="flex justify-end mb-1"><button type="button" class="btn" data-copy>Copy</button></div>
+                        <pre class="code ${i.kind === 'sql' ? '' : 'wrap'}">${esc(i.text)}</pre>
+                    </details>`).join('');
+                return `<details class="logic" ${words.length ? 'open' : ''}>
+                    <summary><b>${esc(s.title)}</b><span class="pill">${s.items.length}</span>
+                        <span class="text-[12.5px] txt-dim">${esc(s.decides)}</span></summary>
+                    <div class="body">
+                        <div class="text-[12.5px] mb-1"><span class="txt-dim">Stored in:</span> ${s.stored.map((x) => `<span class="chip-code">${esc(x)}</span>`).join(' ')}</div>
+                        <div class="text-[12.5px] mb-2"><span class="txt-dim">To change it:</span> ${esc(s.change)}</div>
+                        ${s.note ? `<div class="text-[12.5px] txt-dim mb-2">${esc(s.note)}</div>` : ''}
+                        ${itemHtml || `<div class="text-[12.5px] txt-dim">${s.items.length ? 'No matches.' : 'Nothing stored here yet.'}</div>`}
+                    </div>
+                </details>`;
+            }).join('');
+            $('logic-rows').innerHTML = html || '<div class="text-[13px] txt-dim">No matches.</div>';
+        }
+        async function loadLogic() {
+            try {
+                logic = (await AIAAuth.api('/api/admin/logic')).sections;
+                renderLogic();
+            } catch (err) {
+                $('logic-rows').innerHTML = `<div class="text-[13px] msg-err">Could not load: ${esc(err.message)}</div>`;
+            }
+        }
+        $('logic-q').addEventListener('input', renderLogic);
+        $('logic-rows').addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-copy]');
+            if (!b) return;
+            const pre = b.closest('details').querySelector('pre');
+            try { await navigator.clipboard.writeText(pre.textContent); b.textContent = '✓ Copied'; }
+            catch (err) { b.textContent = 'Select and copy'; }
+            setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+        });
+
+        // ── load ───────────────────────────────────────────────────────────
+        function render() {
+            $('memory-note').classList.toggle('hidden', data.persistent);
+            $('claude-note').classList.toggle('hidden', !data.claude_in_use);
+            renderSettings();
+            renderSeats();
+            renderGuardrail();
+            renderReuse();
+            renderFlags();
+            renderEnv();
+        }
+        // ── regions ────────────────────────────────────────────────────────
+        // names: the regions in order; assign: city -> region name, 'Other' or 'Excluded'.
+        let reg = null;
+        async function loadRegions() {
+            const r = await AIAAuth.api('/api/admin/regions');
+            reg = { names: r.value.regions.map((x) => x.name), assign: {}, cities: r.cities, meta: r };
+            r.cities.forEach((c) => { reg.assign[c.city] = c.region === 'No city' ? 'Other' : c.region; });
+            renderRegions();
+        }
+        const titleCase = (c) => c.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase());
+        function renderRegions() {
+            const m = reg.meta;
+            $('reg-status').innerHTML = m.overridden
+                ? `<span class="pill changed" title="Changed by ${esc(m.updated_by)} ${esc(when(m.updated_at))}">changed</span>`
+                : '<span class="pill">default</span>';
+            $('reg-reset').hidden = !m.overridden;
+            const tally = (n) => reg.cities.filter((c) => reg.assign[c.city] === n);
+            $('reg-names').innerHTML = reg.names.map((n, i) => {
+                const cs = tally(n);
+                return `<div class="flex items-center gap-1.5 border bd rounded-xl px-2 py-1.5">
+                    <input class="field" style="width: 130px" data-rename="${i}" value="${esc(n)}" aria-label="Region name">
+                    <span class="text-[12px] txt-dim whitespace-nowrap">${cs.length} cities · ${cs.reduce((a, c) => a + c.hospitals, 0)} hospitals</span>
+                    <button type="button" class="btn" data-drop="${i}" title="Remove this region (its cities become Other)">✕</button></div>`;
+            }).join('');
+            const opts = [...reg.names, 'Other', 'Excluded'];
+            $('reg-rows').innerHTML = reg.cities.map((c) => `<tr>
+                <td>${esc(titleCase(c.city))}</td><td>${c.hospitals}</td>
+                <td><select class="field" data-city="${esc(c.city)}">${opts.map((o) =>
+                    `<option value="${esc(o)}" ${reg.assign[c.city] === o ? 'selected' : ''}>${esc(o === 'Other' ? 'Other (no region)' : o)}</option>`).join('')}</select></td></tr>`).join('');
+            $('reg-rule').textContent = m.rule;
+        }
+        $('reg-names').addEventListener('change', (e) => {
+            const i = e.target.dataset.rename; if (i == null) return;
+            const old = reg.names[+i], name = e.target.value.trim();
+            if (!name) { e.target.value = old; return; }
+            reg.names[+i] = name;
+            Object.keys(reg.assign).forEach((c) => { if (reg.assign[c] === old) reg.assign[c] = name; });
+            renderRegions();
+        });
+        $('reg-names').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-drop]'); if (!b) return;
+            const name = reg.names[+b.dataset.drop];
+            if (!confirm(`Remove the region ${name}? Its cities become Other until you place them.`)) return;
+            reg.names.splice(+b.dataset.drop, 1);
+            Object.keys(reg.assign).forEach((c) => { if (reg.assign[c] === name) reg.assign[c] = 'Other'; });
+            renderRegions();
+        });
+        $('reg-rows').addEventListener('change', (e) => { const c = e.target.dataset.city; if (c) { reg.assign[c] = e.target.value; renderRegions(); } });
+        $('reg-add').addEventListener('click', () => {
+            const name = (prompt('Name of the new region (e.g. West):') || '').trim();
+            if (name) { reg.names.push(name); renderRegions(); }
+        });
+        const regSay = (text, ok) => { $('reg-msg').className = 'text-[12px] mt-2 min-h-[1em] ' + (ok ? 'msg-ok' : 'msg-err'); $('reg-msg').textContent = text; };
+        $('reg-save').addEventListener('click', async () => {
+            const value = {
+                regions: reg.names.map((n) => ({ name: n, cities: Object.keys(reg.assign).filter((c) => reg.assign[c] === n) })),
+                excluded: Object.keys(reg.assign).filter((c) => reg.assign[c] === 'Excluded'),
+            };
+            const b = $('reg-save'); b.disabled = true; regSay('Saving…', true);
+            try {
+                await AIAAuth.api('/api/admin/settings/' + encodeURIComponent('regions.map'), { method: 'PUT', body: { value } });
+                await loadRegions(); regSay('✓ Saved. Chat follows it from the next question; dashboards when next opened.', true); loadAudit();
+            } catch (err) { regSay('✗ ' + err.message, false); } finally { b.disabled = false; }
+        });
+        $('reg-reset').addEventListener('click', async () => {
+            if (!confirm('Go back to the default regions?')) return;
+            try { await AIAAuth.api('/api/admin/settings/' + encodeURIComponent('regions.map'), { method: 'DELETE' }); await loadRegions(); regSay('✓ Back to the default.', true); loadAudit(); }
+            catch (err) { regSay('✗ ' + err.message, false); }
+        });
+
+        async function load() {
+            data = await AIAAuth.api('/api/admin');
+            render();
+            $('state').classList.add('hidden');
+            $('portal').classList.remove('hidden');
+        }
+        async function loadModels() {
+            try {
+                models = await AIAAuth.api('/api/admin/models');
+            } catch (err) {
+                models = { suggested: [], all: [], fetched: false, error: err.message };
+            }
+            if (data) renderSettings();
+        }
+
+        (async () => {
+            const stored = AIAAuth.get();
+            if (!stored || !stored.token) {
+                setState('Sign in on the <a class="accent-tx font-semibold" href="/">chat page</a> first, with the admin login.');
+                return;
+            }
+            $('user-chip').textContent = stored.role ? `${stored.username} · ${stored.role}` : stored.username;
+            $('user-chip').classList.remove('hidden');
+            try {
+                try { const fl = await AIAAuth.api('/api/flags'); AIAWords.use(fl); if (fl.CHAT_WIDGET && window.AIAChat) AIAChat.enable(); if (fl.HOME_LANDING) { const cl = $('chat-link'); cl.href = '/home'; cl.innerHTML = '🏠<span class="hidden sm:inline"> Home</span>'; } } catch (e) { /* chat link */ }
+                await load();
+                loadModels();
+                loadAudit();
+                loadLogic();
+                loadRegions().catch((err) => regSay('✗ Regions could not be loaded: ' + err.message, false));
+                initChatFilters();
+                loadChat();
+            } catch (err) {
+                if (err.status === 404) {
+                    setState('The admin portal isn’t available for this login. It needs the <b>admin</b> login, with the <code>ADMIN_PORTAL</code> feature flag switched on for ADMIN.');
+                } else if (err.status !== 401) {
+                    setState(`<span class="msg-err">Could not load the admin portal: ${esc(err.message)}</span>`);
+                }
+            }
+        })();
+    })();
+{% endraw %}
+    </script>
+</body>
+</html>

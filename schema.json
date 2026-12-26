@@ -1,0 +1,3284 @@
+{
+ "name": "Sample Lending DB",
+ "engine": "postgres",
+ "tables": [
+  {
+   "schema": "public",
+   "name": "addon_sale",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "identifier",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "date_of_sale",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "is_bundled",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 8
+    },
+    {
+     "name": "product_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 9
+    },
+    {
+     "name": "customer_identifier",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "case_bill",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "amount_requested",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 5
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "provider_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 7
+    },
+    {
+     "name": "patient_id",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "aadhar_code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "speciality",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "insurance",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "plan_template_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 13
+    },
+    {
+     "name": "case_type",
+     "database_type": "_varchar",
+     "base_type": "type/*",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "disease_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "final_invoice_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 16
+    },
+    {
+     "name": "lead_source",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Source",
+     "fk_target_field_id": null,
+     "database_position": 17
+    },
+    {
+     "name": "bill_amount",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 18
+    },
+    {
+     "name": "bill_date",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 19
+    },
+    {
+     "name": "invoice_no",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 20
+    },
+    {
+     "name": "date_of_discharge",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 21
+    },
+    {
+     "name": "discharged",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 22
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 23
+    },
+    {
+     "name": "patient_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 24
+    },
+    {
+     "name": "patient_is_client",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 25
+    },
+    {
+     "name": "funder_risk_band",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 26
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "case_disposition",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "question",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "response",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 6
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "case_lender_link",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "funder_case_ref",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 5
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 6
+    },
+    {
+     "name": "reason",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "funder_response",
+     "database_type": "jsonb",
+     "base_type": "type/JSON",
+     "semantic_type": "type/SerializedJSON",
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "application_status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "funder_risk_band",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "approved_limit",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "live_status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "case_owner",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 4
+    },
+    {
+     "name": "user_id",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 5
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "case_partner_ref",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "case_ref",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 5
+    },
+    {
+     "name": "third_party_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 6
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "case_precheck",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 5
+    },
+    {
+     "name": "source",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "client_cosigner",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "title",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Title",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "first_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "middle_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "last_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "gender",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "email",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "mobile",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "alternate_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "relation_to_client",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "date_of_birth",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": "type/Birthdate",
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "fathers_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "category",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "religion",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 16
+    },
+    {
+     "name": "occupation_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 17
+    },
+    {
+     "name": "occupation",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 18
+    },
+    {
+     "name": "source_of_income",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Source",
+     "fk_target_field_id": null,
+     "database_position": 19
+    },
+    {
+     "name": "gross_annual_income",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": "type/Income",
+     "fk_target_field_id": null,
+     "database_position": 20
+    },
+    {
+     "name": "pan_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 21
+    },
+    {
+     "name": "aadhar_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 22
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 23
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "client_employment",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "object_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "email",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "monthly_income",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": "type/Income",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "company",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Company",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "department",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "occupation",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "sub_occupation",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "date_of_joining",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": "type/JoinDate",
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "content_type_id",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "employment_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "work_experience",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "itr_available",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "medium_of_salary",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 16
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "client_invoice",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "final_invoice_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "invoice_no",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "bill_amount",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "bill_date",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "client_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 8
+    },
+    {
+     "name": "patient_id",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "client_profile",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "title",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Title",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "first_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "middle_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "last_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "gender",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "email",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "mobile",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "alternate_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "date_of_birth",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": "type/Birthdate",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "fathers_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "category",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "religion",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "occupation_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 16
+    },
+    {
+     "name": "occupation",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 17
+    },
+    {
+     "name": "source_of_income",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Source",
+     "fk_target_field_id": null,
+     "database_position": 18
+    },
+    {
+     "name": "gross_annual_income",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": "type/Income",
+     "fk_target_field_id": null,
+     "database_position": 19
+    },
+    {
+     "name": "pan_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 20
+    },
+    {
+     "name": "aadhar_number",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 21
+    },
+    {
+     "name": "tenant_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 22
+    },
+    {
+     "name": "user_id",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 23
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "client_status",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "mobile",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "funder_risk_band",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "payout_date",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "doc_file",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "object_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "file",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "content_type_id",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "label_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 7
+    },
+    {
+     "name": "password",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "other_file",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 11
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "doc_label",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "display_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "funder",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "display_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "eta",
+     "database_type": "int2",
+     "base_type": "type/Integer",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "state_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 7
+    },
+    {
+     "name": "code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "lending_case",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "case_ref",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "case_purpose",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "tenant_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 7
+    },
+    {
+     "name": "client_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 8
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 9
+    },
+    {
+     "name": "amount_required",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "sub_status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "source_channel_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 12
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "loan_account",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "roi",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "roi_interest_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "tenure",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "tenure_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "processing_fee",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "processing_fee_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "payout_date",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 11
+    },
+    {
+     "name": "external_id",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "settled_amount",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "loan_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "discount_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "comments",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": "type/Comment",
+     "fk_target_field_id": null,
+     "database_position": 16
+    },
+    {
+     "name": "settled_on",
+     "database_type": "date",
+     "base_type": "type/Date",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 17
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "payout_event",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "case_ref",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "crm_ref",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "payout_date",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "payout_amount",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "ops_status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "provider_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "provider_city",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "owner_username",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "lender",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "rules_status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "mobile",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "settled_on",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 16
+    },
+    {
+     "name": "plan_display_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 17
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "plan_template",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "display_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "roi_min",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "roi_max",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "roi_interest_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "tenure",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "tenure_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "processing_fee_applicable",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "processing_fee_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "processing_fee",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "installment_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "total_no_of_emi",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "no_of_advance_emi",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 16
+    },
+    {
+     "name": "no_of_post_emi",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 17
+    },
+    {
+     "name": "discount_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 18
+    },
+    {
+     "name": "discount_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 19
+    },
+    {
+     "name": "discount_value",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 20
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 21
+    },
+    {
+     "name": "funder_irr",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 22
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "plan_template_link",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "object_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "content_type_id",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "plan_template_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 6
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "postal_address",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "object_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "address_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "address_line_1",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "address_line_2",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "landmark",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "vintage",
+     "database_type": "int2",
+     "base_type": "type/Integer",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "ownership_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 10
+    },
+    {
+     "name": "owner_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Owner",
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "relation_with_owner",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Owner",
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "lat",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": "type/Latitude",
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "long",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": "type/Longitude",
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "content_type_id",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": null,
+     "database_position": 15
+    },
+    {
+     "name": "pincode_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 16
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "provider_product_link",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "provider_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 4
+    },
+    {
+     "name": "product_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 5
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "provider_site",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "agreement_date",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "email",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "ownership_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "processing_fee_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "processing_fee_value",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 9
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 10
+    },
+    {
+     "name": "city",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "discount_deduct",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 12
+    },
+    {
+     "name": "provider_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "discount_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 14
+    },
+    {
+     "name": "category",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 15
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_city",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "state_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 4
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_partner",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_partner_product",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "cost",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "description",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_postcode",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "pincode",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "city_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 4
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_product",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "description",
+     "database_type": "text",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_region",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 3
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "ref_rules_type",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "rules_type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "rules_outcome",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/CreationTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/UpdatedTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "outcome",
+     "database_type": "jsonb",
+     "base_type": "type/JSON",
+     "semantic_type": "type/SerializedJSON",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "approved_limit",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "status",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "application_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 7
+    },
+    {
+     "name": "rules_type_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 8
+    },
+    {
+     "name": "trigger",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 9
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "staff_target",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "created_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "updated_at",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "type",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "month",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "year",
+     "database_type": "int4",
+     "base_type": "type/Integer",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "value",
+     "database_type": "float8",
+     "base_type": "type/Float",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "provider_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 8
+    },
+    {
+     "name": "user_id",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 9
+    }
+   ]
+  },
+  {
+   "schema": "public",
+   "name": "staff_user",
+   "fields": [
+    {
+     "name": "id",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": "type/PK",
+     "fk_target_field_id": null,
+     "database_position": 0
+    },
+    {
+     "name": "password",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 1
+    },
+    {
+     "name": "username",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 2
+    },
+    {
+     "name": "first_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 3
+    },
+    {
+     "name": "last_name",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": "type/Name",
+     "fk_target_field_id": null,
+     "database_position": 4
+    },
+    {
+     "name": "email",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 5
+    },
+    {
+     "name": "is_active",
+     "database_type": "bool",
+     "base_type": "type/Boolean",
+     "semantic_type": "type/Category",
+     "fk_target_field_id": null,
+     "database_position": 6
+    },
+    {
+     "name": "date_joined",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": "type/JoinTimestamp",
+     "fk_target_field_id": null,
+     "database_position": 7
+    },
+    {
+     "name": "mobile",
+     "database_type": "int8",
+     "base_type": "type/BigInteger",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 8
+    },
+    {
+     "name": "tenant_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 9
+    },
+    {
+     "name": "funder_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 10
+    },
+    {
+     "name": "session_id",
+     "database_type": "timestamptz",
+     "base_type": "type/DateTimeWithLocalTZ",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 11
+    },
+    {
+     "name": "source_channel_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 12
+    },
+    {
+     "name": "employee_code",
+     "database_type": "varchar",
+     "base_type": "type/Text",
+     "semantic_type": null,
+     "fk_target_field_id": null,
+     "database_position": 13
+    },
+    {
+     "name": "provider_id",
+     "database_type": "uuid",
+     "base_type": "type/UUID",
+     "semantic_type": "type/FK",
+     "fk_target_field_id": 1,
+     "database_position": 14
+    }
+   ]
+  }
+ ]
+}

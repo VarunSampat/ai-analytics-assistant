@@ -1,0 +1,11 @@
+# Direct dependencies, pinned to the versions the test suite ran against.
+# Upgrade deliberately: bump a pin, run pytest, deploy.
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+jinja2==3.1.6
+pyjwt==2.15.1
+requests==2.34.2
+python-dotenv==1.2.4
+openai-agents==0.24.0
+psycopg2-binary==2.9.13
+sqlglot==30.31.0

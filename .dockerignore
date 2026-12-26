@@ -1,0 +1,27 @@
+# Secrets never go into the image: the server passes them at run time.
+.env
+.env.*
+*.env
+env
+*.pem
+*.key
+deploy/out/
+
+# Not needed at run time
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+data/
+docs/
+api/
+djangoproject/
+myproject/
+deploy/
+*.log
+.idea/
+.vscode/
