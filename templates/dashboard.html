@@ -176,6 +176,7 @@
 {% include "viz/viz.js" %}
 {% include "viz/auth.js" %}
 {% include "viz/words.js" %}
+{% include "viz/glossary.js" %}
     </script>
     <script nonce="{{ csp_nonce }}">
     (function () {
@@ -777,7 +778,7 @@
             flP.catch(() => {}); listP.catch(() => {});     // handled where awaited
             try {
                 const me = await meP;
-                $('user-chip').textContent = me.role ? `${me.username} · ${me.role}` : me.username;
+                $('user-chip').textContent = me.username;
                 $('user-chip').classList.remove('hidden');
                 try { const fl = await flP; AIAWords.use(fl); homeOn = !!fl.HOME_LANDING; if (fl.CHAT_WIDGET && window.AIAChat) AIAChat.enable(); if (fl.HOME_LANDING) { const cl = $('chat-link'); cl.href = '/home'; cl.innerHTML = '🏠<span class="hidden sm:inline"> Home</span>'; } } catch (e) { /* no landing page */ }
                 await listP;

@@ -153,8 +153,8 @@
         .tabs a:hover { color: var(--accent); }
         .tabs a.on { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
         /* Weekly Review: QuickSight's filled cells (TvA from 80%, growth from 0%). */
-        table.t tbody td.wr-g { background: #15803d; color: #fff; font-weight: 600; }
-        table.t tbody td.wr-r { background: #dc2626; color: #fff; font-weight: 600; }
+        table.t tbody tr td.wr-g { background: #15803d; color: #fff; font-weight: 600; }
+        table.t tbody tr td.wr-r { background: #dc2626; color: #fff; font-weight: 600; }
         /* Your own copy of a table (TABLE_COPIES): the bar above it and the editor. */
         .copy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; margin: 0 0 10px; font-size: 13px;
                     border: 1px solid var(--accent-line); background: var(--accent-softer); border-radius: 12px; }
@@ -240,6 +240,7 @@
 {% include "viz/lazy.js" %}
 {% include "viz/auth.js" %}
 {% include "viz/words.js" %}
+{% include "viz/glossary.js" %}
     </script>
     <script nonce="{{ csp_nonce }}">
     {% raw %}
@@ -3531,7 +3532,7 @@
             const layP = AIAAuth.api(`/api/edits/layer/${encodeURIComponent(SLUG)}`).catch(() => null);
             try {
                 const me = await meP;
-                $('user-chip').textContent = me.role ? `${me.username} · ${me.role}` : me.username;
+                $('user-chip').textContent = me.username;
                 $('user-chip').classList.remove('hidden');
                 if (me.role === 'ADMIN') $('refresh').classList.remove('hidden');
                 const fl = await flP;

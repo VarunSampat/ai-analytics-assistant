@@ -473,3 +473,68 @@ def widget_data(widget_id: str, data: DataIn, auth: dict = Depends(current_user)
             for k, _ in sorted(_cache.items(), key=lambda kv: kv[1][1])[:100]:
                 _cache.pop(k, None)
     return FastJSONResponse({"rows": result["rows"], "refreshed_at": now, "cached": False})
+
+
+# ── demo ────────────────────────────────────────────────────────────────
+_BASE = ("aa.tenant_id = '3f2c9a71-5b8e-4d2a-9c61-7e0b4a2d1f58' AND aa.source_channel_id IS NULL "
+         "AND aa.case_purpose = 'medical_loan'")
+_VALID = ("ld.status IN ('Loan Availed', 'Settled', 'Disbursed') "
+          "AND (ld.ops_status NOT IN ('loan_cancelled', 'duplicate/test') OR ld.ops_status IS NULL)")
+DEMO_BOARDS = [
+    ("Sales overview (sample)", [
+        ("Disbursal amount by month", "Disbursal amount month wise for the last 12 months",
+         {"type": "line", "x": "month", "y": ["disbursal_amount"]}, "lg",
+         f"""SELECT TO_CHAR(DATE_TRUNC('month', ld.payout_date AT TIME ZONE 'Asia/Kolkata'), 'YYYY-MM') AS month,
+                    SUM(ld.payout_amount) AS disbursal_amount
+             FROM payout_event ld JOIN lending_case aa ON aa.case_ref = ld.case_ref
+             WHERE {_BASE} AND {_VALID}
+               AND ld.payout_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '11 months'
+             GROUP BY 1 ORDER BY 1"""),
+        ("Disbursals by lender, this month", "Lender wise disbursal count this month",
+         {"type": "doughnut", "x": "lender", "y": ["disbursals"]}, "md",
+         f"""SELECT ld.lender, COUNT(*) AS disbursals
+             FROM payout_event ld JOIN lending_case aa ON aa.case_ref = ld.case_ref
+             WHERE {_BASE} AND {_VALID} AND ld.payout_date >= DATE_TRUNC('month', CURRENT_DATE)
+             GROUP BY 1 ORDER BY 2 DESC"""),
+        ("Top 10 hospitals by disbursal amount, this month", "Top 10 hospitals by disbursal amount this month",
+         {"type": "hbar", "x": "hospital", "y": ["disbursal_amount"]}, "md",
+         f"""SELECT ld.provider_name AS hospital, SUM(ld.payout_amount) AS disbursal_amount
+             FROM payout_event ld JOIN lending_case aa ON aa.case_ref = ld.case_ref
+             WHERE {_BASE} AND {_VALID} AND ld.payout_date >= DATE_TRUNC('month', CURRENT_DATE)
+             GROUP BY 1 ORDER BY 2 DESC LIMIT 10"""),
+        ("Lender response (RAG) by month", "Lender wise RAG split of QEC month wise",
+         {"type": "bar", "x": "month", "y": ["applications"], "series": "rag", "stacked": True}, "lg",
+         f"""SELECT TO_CHAR(DATE_TRUNC('month', alr.created_at AT TIME ZONE 'Asia/Kolkata'), 'YYYY-MM') AS month,
+                    CASE WHEN UPPER(alr.funder_risk_band) IN ('RED', 'AMBER', 'GREEN') THEN UPPER(alr.funder_risk_band)
+                         ELSE 'OTHERS' END AS rag,
+                    COUNT(DISTINCT alr.application_id) AS applications
+             FROM case_lender_link alr JOIN lending_case aa ON aa.id = alr.application_id
+             WHERE {_BASE} AND alr.created_at >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '5 months'
+             GROUP BY 1, 2 ORDER BY 1, 2"""),
+    ]),
+]
+
+
+def seed_demo() -> int:
+    """The public demo starts with a team pinboard to look at. Adds the sample
+    pinboards only when there is no team pinboard yet; returns how many."""
+    if DEPS.pool is None:
+        return 0
+    made = 0
+    with _db() as cur:
+        cur.execute("SELECT COUNT(*) FROM dashboards WHERE shared")
+        if cur.fetchone()[0]:
+            return 0
+        for name, widgets in DEMO_BOARDS:
+            d_id = _new_dashboard(cur, {"username": "admin"}, name, True)
+            for pos, (title, question, spec, size, sql) in enumerate(widgets):
+                sql = " ".join(sql.split())
+                problem = DEPS.validate_sql(sql)
+                if problem:
+                    print(f"[DASH][WARNING] demo widget '{title}' skipped: {problem[:200]}")
+                    continue
+                cur.execute("""INSERT INTO dashboard_widgets (dashboard_id, title, question, sql, spec, size, position)
+                               VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s)""",
+                            (d_id, title, question, sql, json.dumps(_clean_spec(spec)), size, pos))
+            made += 1
+    return made

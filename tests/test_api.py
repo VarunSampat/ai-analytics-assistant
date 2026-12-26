@@ -82,7 +82,8 @@ def test_unknown_host_is_refused(client):
 import app.main as main_mod                     # noqa: E402
 from app import config, memory                 # noqa: E402
 
-PUBLIC_API = {("POST", "/api/login")}
+# The demo sign-in is public on purpose, and answers 404 unless DEMO_LOGIN is on.
+PUBLIC_API = {("POST", "/api/login"), ("POST", "/api/demo-login")}
 
 
 def test_every_api_route_except_login_needs_a_token(client):
@@ -231,3 +232,17 @@ def test_explore_snapshot_is_gzipped_once_with_etag_and_304(client, monkeypatch)
     again = client.get("/api/explore/city-performance",
                        headers={**bearer("rh"), "If-None-Match": '"abc123"'})
     assert again.status_code == 304 and again.content == b""
+
+
+def test_demo_login_is_off_unless_enabled(client):
+    assert client.post("/api/demo-login").status_code == 404
+
+
+def test_demo_login_gives_a_non_admin_token(client, monkeypatch):
+    from app import auth, config
+    monkeypatch.setattr(config, "DEMO_LOGIN", True)
+    monkeypatch.setitem(auth.USERS, "demo", {"password": "derived", "role": "TESTER"})
+    data = client.post("/api/demo-login").json()
+    assert data["ok"] and data["username"] == "demo" and data["role"] == "TESTER"
+    me = client.get("/api/me", headers={"Authorization": f"Bearer {data['token']}"}).json()
+    assert me == {"username": "demo", "role": "TESTER"}

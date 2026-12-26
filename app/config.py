@@ -83,6 +83,10 @@ ALLOWED_HOSTS = [("*" + h) if h.startswith(".") else h for h in _csv(
     os.getenv("ALLOWED_HOSTS") or os.getenv("DJANGO_ALLOWED_HOSTS")
     or "ai-assistant.example.com,localhost,127.0.0.1")]
 
+# Public demo: a "Try the live demo" button signs visitors in as the built-in
+# "demo" login (role TESTER: every feature on for testers, no admin portal).
+DEMO_LOGIN = _flag("DEMO_LOGIN")
+
 # Content-Security-Policy on the pages: "enforce" (default), "report"
 # (Report-Only: violations only show in the browser console) or "off".
 CSP_MODE = os.getenv("CSP_MODE", "enforce").strip().lower()

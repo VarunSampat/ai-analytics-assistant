@@ -113,7 +113,17 @@
         <div class="w-full max-w-sm surface border bd rounded-2xl p-6 anim-pop" style="box-shadow: var(--shadow-lg);">
             <img src="/brand/acme-logo.svg" alt="Acme Lending (sample brand)" class="h-9 w-auto mb-5">
             <h1 class="text-lg font-semibold txt mb-1">AI Assistant</h1>
+            {% if demo_login %}
+            <p class="text-sm txt-dim mb-4">Ask questions about lending data in plain English and get answers as
+                tables, charts and dashboards. Everything here is invented sample data.</p>
+            <button id="demo-btn" type="button"
+                    class="press w-full accent-bg text-white rounded-lg py-3 text-sm font-semibold mb-2">Try the live demo &rarr;</button>
+            <p class="text-xs txt-dim text-center mb-4">No sign-up needed</p>
+            <details class="text-sm">
+            <summary class="cursor-pointer txt-dim text-xs mb-3">Sign in with an account</summary>
+            {% else %}
             <p class="text-sm txt-dim mb-5">Please sign in to continue.</p>
+            {% endif %}
             <label class="block text-xs txt-dim mb-1">Username</label>
             <input id="login-username" type="text" autocomplete="username"
                    class="w-full mb-3 px-3 py-2 border bd rounded-lg surface-2 txt text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
@@ -123,6 +133,7 @@
             <div id="login-error" class="text-xs text-red-600 mb-3 hidden"></div>
             <button id="login-btn" type="button"
                     class="press w-full accent-bg text-white rounded-lg py-2.5 text-sm font-medium">Sign in</button>
+            {% if demo_login %}</details>{% endif %}
         </div>
     </div>
 
@@ -193,7 +204,7 @@
                     </div>
                 </div>
                 <span id="header-model-badge"
-                      class="hidden sm:inline-flex text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium transition-colors">
+                      class="hidden text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium transition-colors">
                     Auto-routing
                 </span>
             </div>
@@ -242,6 +253,7 @@
 {% include "viz/viz.js" %}
 {% include "viz/auth.js" %}
 {% include "viz/words.js" %}
+{% include "viz/glossary.js" %}
     </script>
     <script nonce="{{ csp_nonce }}">
         const chatForm = document.getElementById('chat-form');
@@ -309,12 +321,7 @@
                 });
                 const data = await res.json();
                 if (data.ok) {
-                    AIAAuth.save({ token: data.token, username: data.username || username, role: data.role || null });
-                    loginOverlay.classList.add('anim-pop-shown');   // it was on screen: fade it out
-                    document.documentElement.setAttribute('data-signed-in', '');
-                    loginErr.classList.add('hidden');
-                    loginPass.value = '';                  // don't leave the password in the DOM
-                    signedIn(data.username || username, data.role || null);
+                    finishLogin(data, username);
                 } else {
                     loginErr.textContent = data.error || data.detail || 'Invalid credentials.';
                     loginErr.classList.remove('hidden');
@@ -327,6 +334,33 @@
                 loginBtn.textContent = 'Sign in';
             }
         }
+        function finishLogin(data, username) {
+            AIAAuth.save({ token: data.token, username: data.username || username, role: data.role || null });
+            loginOverlay.classList.add('anim-pop-shown');   // it was on screen: fade it out
+            document.documentElement.setAttribute('data-signed-in', '');
+            loginErr.classList.add('hidden');
+            loginPass.value = '';                  // don't leave the password in the DOM
+            signedIn(data.username || username, data.role || null);
+        }
+        const demoBtn = document.getElementById('demo-btn');
+        if (demoBtn) demoBtn.addEventListener('click', async () => {
+            demoBtn.disabled = true;
+            demoBtn.textContent = 'Opening the demo…';
+            try {
+                const res = await fetch('/api/demo-login', { method: 'POST' });
+                const data = await res.json();
+                if (data.ok) finishLogin(data, 'demo');
+                else throw new Error(data.detail || 'demo unavailable');
+            } catch (e) {
+                loginErr.textContent = 'The demo could not start. Try again in a moment.';
+                loginErr.classList.remove('hidden');
+                const more = loginOverlay.querySelector('details');
+                if (more) more.open = true;
+            } finally {
+                demoBtn.disabled = false;
+                demoBtn.innerHTML = 'Try the live demo &rarr;';
+            }
+        });
         let overlayTimer = null;
         // Reveal the app for a signed-in user (fresh login or a stored token).
         // The Admin link: admin login only, and only while ADMIN_PORTAL is on
@@ -354,7 +388,7 @@
             loggedIn = true;
             // Keep the identity for question logging on every /api/ask.
             currentUser = { username, role };
-            userChip.textContent = role ? `${username} · ${role}` : username;
+            userChip.textContent = username;
             userChip.classList.remove('hidden');
             updateAdminLink(role);
             if (document.documentElement.hasAttribute('data-signed-in') && !loginOverlay.classList.contains('anim-pop-shown')) {
@@ -388,7 +422,7 @@
                 const me = await AIAAuth.api('/api/me');
                 if (me.username !== currentUser.username || me.role !== currentUser.role) {
                     currentUser = { username: me.username, role: me.role };
-                    userChip.textContent = me.role ? `${me.username} · ${me.role}` : me.username;
+                    userChip.textContent = me.username;
                 }
             } catch (e) {
                 if (e.status === 401) showSignIn();
@@ -490,8 +524,7 @@
             if (!el) return;
             const b = modelBadge(model);
             if (!b) {
-                el.className = 'hidden sm:inline-flex text-[11px] px-2.5 py-1 rounded-full border bd txt-dim font-medium transition-colors';
-                el.textContent = 'Auto-routing';
+                el.className = 'hidden';          // nothing to show until an answer names its model
                 return;
             }
             el.className = `hidden sm:inline-flex text-[11px] px-2.5 py-1 rounded-full border font-medium transition-colors items-center gap-1.5 ${b.cls}`;
@@ -994,6 +1027,11 @@
             try {
                 const data = await askApi(message);
                 hideLoading();
+                // Answer text: escaped, with **bold** kept as bold.
+                const fmt = (t) => Viz.esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+                const dashLink = (d) => `<div class="mt-3"><a href="${Viz.esc(d.url)}"
+                        class="press inline-flex items-center gap-2 accent-bg text-white text-sm font-medium rounded-lg px-4 py-2.5">📊 Open ${Viz.esc(d.title)}</a></div>`;
+                const hasRows = Array.isArray(data.raw_data) && data.raw_data.length > 0;
 
                 if (data.model) updateHeaderModel(data.model);
 
@@ -1003,25 +1041,24 @@
                     const detail = data.ai_response ? '' : `<div class="mt-1 text-xs txt-dim">${Viz.esc(String(data.error).slice(0, 200))}</div>`;
                     appendMessage(Viz.esc(friendly) + detail, false, null, null, null, data.model, false, { retry });
                 } else if (data.rate_limited) {
-                    appendMessage(Viz.esc(data.ai_response), false, null, null, null, data.model);
+                    appendMessage(fmt(data.ai_response), false, null, null, null, data.model);
                 } else if (data.dashboard_edit) {
                     // A change to a dashboard's columns: what changes, and its preview.
-                    appendMessage(Viz.esc(data.ai_response) + editCard(data.dashboard_edit), false, data.mode, null, null, data.model);
-                } else if (data.dashboard) {
+                    appendMessage(fmt(data.ai_response) + editCard(data.dashboard_edit), false, data.mode, null, null, data.model);
+                } else if (data.dashboard && !hasRows) {
                     // A fixed dashboard: no query ran; the answer is a link to it.
-                    const d = data.dashboard;
-                    appendMessage(`${Viz.esc(data.ai_response)}<div class="mt-3"><a href="${Viz.esc(d.url)}"
-                        class="press inline-flex items-center gap-2 accent-bg text-white text-sm font-medium rounded-lg px-4 py-2.5">📊 Open ${Viz.esc(d.title)}</a></div>`,
-                        false, data.mode);
+                    appendMessage(fmt(data.ai_response) + dashLink(data.dashboard), false, data.mode);
                 } else if (data.clarify) {
                     appendClarification(data.clarify, data.model);
                     if (data.summarized) showSummarizedNote();
                 } else {
-                    appendMessage(Viz.esc(data.ai_response), false, data.mode, data.generated_sql, data.raw_data, data.model, data.summarized,
+                    // Rows from a dashboard's data (instant answers) come with a link to it.
+                    appendMessage(fmt(data.ai_response) + (data.dashboard ? dashLink(data.dashboard) : ''),
+                                  false, data.mode, data.generated_sql, data.raw_data, data.model, data.summarized,
                                   { chart: data.chart, resultId: data.result_id, question: display || message, dataAsOf: data.data_as_of,
                                     capped: !!data.rows_capped });
                     // The DRR answer carries a second bulletin (top performers).
-                    if (data.ai_response_above) appendMessage(Viz.esc(data.ai_response_above), false);
+                    if (data.ai_response_above) appendMessage(fmt(data.ai_response_above), false);
                 }
             } catch (err) {
                 hideLoading();

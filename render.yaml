@@ -36,6 +36,12 @@ services:
       # app settings
       - key: DEFAULT_FLAG_ROLLOUT
         value: "on"
+      # "Try the live demo" button on the sign-in page (no admin rights)
+      - key: DEMO_LOGIN
+        value: "true"
+      # AI questions per day for the whole app: keeps the OpenAI bill small
+      - key: DAILY_QUERY_LIMIT
+        value: "150"
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_HOSTS

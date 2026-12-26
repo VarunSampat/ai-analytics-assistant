@@ -883,7 +883,7 @@
                 setState('Sign in on the <a class="accent-tx font-semibold" href="/">chat page</a> first, with the admin login.');
                 return;
             }
-            $('user-chip').textContent = stored.role ? `${stored.username} · ${stored.role}` : stored.username;
+            $('user-chip').textContent = stored.username;
             $('user-chip').classList.remove('hidden');
             try {
                 try { const fl = await AIAAuth.api('/api/flags'); AIAWords.use(fl); if (fl.CHAT_WIDGET && window.AIAChat) AIAChat.enable(); if (fl.HOME_LANDING) { const cl = $('chat-link'); cl.href = '/home'; cl.innerHTML = '🏠<span class="hidden sm:inline"> Home</span>'; } } catch (e) { /* chat link */ }

@@ -136,6 +136,17 @@ def pilot_login(data: LoginIn, request: Request):
     return {"ok": False, "error": "Invalid username or password."}
 
 
+@app.post("/api/demo-login")
+def demo_login():
+    """One-click sign-in for the public demo (DEMO_LOGIN=true): a token for
+    the built-in demo login. 404 when the demo is off."""
+    user = auth.USERS.get("demo")
+    if not config.DEMO_LOGIN or not user:
+        raise HTTPException(404, "Not found.")
+    return {"ok": True, "role": user["role"], "username": "demo",
+            "token": auth.issue_token("demo", user["role"], user["password"])}
+
+
 # "Data as of" under every answer: the newest change Metabase can see in the
 # two tables most answers come from. It is looked up at most every few minutes
 # (one small query), and a failed lookup keeps the last good value.
@@ -386,7 +397,7 @@ def _page(request: Request, name: str, context: dict = None):
 
 @app.get("/", include_in_schema=False)
 def chat_home(request: Request):
-    return _page(request, "chat.html")
+    return _page(request, "chat.html", {"demo_login": config.DEMO_LOGIN})
 
 
 @app.get("/home", include_in_schema=False)
@@ -443,6 +454,12 @@ dashboards.configure(pool=_pg_pool, validate_sql=_validate_sql, run_query=_fetch
                      find_result=lambda username, session_id, result_id:
                          _find_result(session_key(username, session_id), result_id))
 app.include_router(dashboards.router, prefix="/api/dash")
+if config.DEMO_LOGIN:
+    try:
+        if dashboards.seed_demo():
+            print("[DASH] added the sample team pinboard for the demo.")
+    except Exception as e:      # the demo still works without it
+        print(f"[DASH][WARNING] sample pinboard not added: {str(e)[:200]}")
 explore.configure(pool=_pg_pool, validate_sql=_validate_sql, run_query=_metabase_query_all,
                   data_as_of=_data_as_of, calendar=working_calendar)
 app.include_router(explore.router, prefix="/api/explore")

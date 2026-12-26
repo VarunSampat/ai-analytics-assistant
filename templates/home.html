@@ -167,6 +167,7 @@
     <script nonce="{{ csp_nonce }}">
 {% include "viz/auth.js" %}
 {% include "viz/words.js" %}
+{% include "viz/glossary.js" %}
     </script>
     <script nonce="{{ csp_nonce }}">
     {% raw %}
@@ -379,7 +380,7 @@
         (async function start() {
             const stored = AIAAuth.get();
             if (!stored || !stored.token) { location.href = '/'; return; }
-            $('user-chip').textContent = stored.role ? `${stored.username} · ${stored.role}` : stored.username;
+            $('user-chip').textContent = stored.username;
             $('user-chip').classList.remove('hidden');
             const h = new Date().getHours();
             $('hello').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${stored.username}`;
